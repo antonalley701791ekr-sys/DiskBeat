@@ -1,12 +1,12 @@
-# DiskBeat 1.1.0 · 独立虚拟盘容量与双架构安装包
+# DiskBeat 1.1.1 · 改善窗口切换时的遮罩稳定性
 
-[下载本版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.1.0) · [所有版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [MIT](LICENSE)
+[下载本版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.1.1) · [所有版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [MIT](LICENSE)
 
 ## 本版内容
 
-- 每块虚拟磁盘可单独设置容量（1–65536 GB），未单独设置的盘继续使用共享值。
-- 音乐停止时，实体盘恢复真实容量，虚拟盘保留配置的静态显示；调整虚拟盘数量时复用已有遮罩。
-- 新增 x86 构建和按用户安装的 MSI，x64、x86 均提供免安装版和安装版。
+- 改进资源管理器与其他应用切换时的图层顺序，减少重新激活窗口时网盘、光驱图标短暂露出的情况。
+- 免安装版在焦点切换后短时保留已验证的布局，避开资源管理器暂时返回不完整列表的时段。
+- 历史构建说明：本版 MSI 早于同版本的免安装版生成，两者内容不完全相同。后续的拖动修订另见 1.1.1-updated。
 
 ## 下载与使用
 

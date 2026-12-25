@@ -29,6 +29,10 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
         CreateHandle(new CreateParams
         {
             Caption = "DiskBeat.Overlay",
+            // For WS_POPUP, Parent is the owner, not a child-window parent.
+            // Windows raises these surfaces together with Explorer, before
+            // EVENT_SYSTEM_FOREGROUND can be delivered to our dispatcher.
+            Parent = explorer,
             Style = unchecked((int)0x80000000),
             // Never pass a click on a virtual disk to a hidden device underneath.
             // Real capacity overlays keep WS_EX_TRANSPARENT.
@@ -53,6 +57,12 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
     }
     protected override void WndProc(ref Message msg)
     {
+        // Do not let an owner restore resurrect surfaces cleared while minimized
+        // (e.g. Pause or navigation). The next validated layout will show them.
+        if (msg.Msg == 0x18 && msg.LParam == 3 && !visible) // WM_SHOWWINDOW / SW_PARENTOPENING
+        {
+            return;
+        }
         if (msg.Msg == 0x84 && !maskPosition.HasValue)
         {
             msg.Result = -1;
@@ -198,16 +208,13 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
         }
     }
 
-    public void Restack()
-    {
-        if (visible)
-        {
-            EnsureAboveExplorer();
-        }
-    }
-
     void EnsureAboveExplorer()
     {
+        if (explorer == 0 || Win.Owner(Handle) != explorer)
+        {
+            Hide();
+            return;
+        }
         // These windows form one contiguous band immediately above Explorer. A
         // foreground app must stay above the entire band, even if Explorer lost focus.
         nint above = Win.WindowAbove(explorer);
@@ -227,11 +234,17 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
             }
         }
 
-        const uint showNoActivate = 0x53; // SHOWWINDOW | NOACTIVATE | NOSIZE | NOMOVE
+        const uint showNoActivate = 0x253; // NOOWNERZORDER | SHOWWINDOW | NOACTIVATE | NOSIZE | NOMOVE
         const uint noZOrder = 0x04;
         if (Win.SetWindowPos(Handle, above, 0, 0, 0, 0, showNoActivate | (above == Handle ? noZOrder : 0)))
         {
             visible = true;
+        }
+        else if (visible && Win.OnDesktop(explorer))
+        {
+            // The adjacent window might have closed during a focus change.
+            // Keep the owned surface intact and retry with a fresh neighbor.
+            nextOrderCheck = 0;
         }
         else
         {

@@ -344,7 +344,12 @@ internal sealed class Program : IDisposable
                 }
             }
             bool showTiles = ready && !Paused && !Calibrating;
-            bool canAnimate = showTiles && !tracker.Blocked && (Prefs.AnimateInBackground || l!.Window == Win.GetForegroundWindow());
+            bool foregroundView = ready && l != null && l.Window == Win.GetForegroundWindow();
+            bool canAnimate = showTiles && !tracker.Blocked && (Prefs.AnimateInBackground || foregroundView);
+            // A focus loss is not a reason to tear down the owned band. The
+            // foreground app covers it, and retaining it removes the blank
+            // frame before the same Explorer view becomes active again.
+            bool retainForFocus = ready && !Prefs.AnimateInBackground && (!foregroundView || tracker.FocusChanging);
             audio.Active = (canAnimate || settings != null) && !signal.Running;
             if (signal.Running)
             {
@@ -373,7 +378,7 @@ internal sealed class Program : IDisposable
                 }
                 clearAt = now + 5000;
             }
-            else
+            else if (!retainForFocus)
             {
                 layers.Hide();
                 if (clearAt > 0 && now > clearAt)

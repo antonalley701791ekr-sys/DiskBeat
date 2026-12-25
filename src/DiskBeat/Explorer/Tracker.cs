@@ -27,7 +27,9 @@ internal sealed class Tracker : IDisposable
         onEvent = (_, id, h, obj, child, _, _) => HandleEvent(id, h, obj, child);
         hooks = [Hook(3, 3), Hook(4, 7), Hook(10, 11), Hook(0x8001, 0x8004), Hook(0x8006, 0x800c), Hook(0x8015, 0x8015)];
     }
-    nint Hook(uint a, uint b) => Win.SetWinEventHook(a, b, 0, onEvent, 0, 0, 2u);
+    // Settings can also be the new foreground window. Skip our own object
+    // notifications, but not our own foreground changes.
+    nint Hook(uint a, uint b) => Win.SetWinEventHook(a, b, 0, onEvent, 0, 0, a == 3 ? 0u : 2u);
     bool SameView => Current != null && Current.Valid && Win.Title(target) == Current.Title;
 
     internal void HandleEvent(uint id, nint h, int obj, int child)
@@ -39,12 +41,19 @@ internal sealed class Tracker : IDisposable
 
         if (id == 3)
         {
-            if (!background && h != target)
+            if (h != target && Win.IsExplorer(h))
             {
-                Invalidate();
+                // Keep the previous, already validated layout visible while a
+                // different Explorer window is being discovered. ApplyLayout
+                // will atomically replace it once the new view is ready.
+                nextScan = 0;
             }
             else if (SameView)
             {
+                // Losing focus is not a layout change. The owned surfaces stay
+                // in the Explorer band and the foreground app covers them;
+                // hiding them here causes a visible blank gap on the way back.
+                // Only repair the band order, never tear down a good layout.
                 layers.Restack();
                 focusGraceUntil = Environment.TickCount64 + 350;
             }
@@ -129,7 +138,10 @@ internal sealed class Tracker : IDisposable
         nextScan = lastRead + 900;
     }
 
-    bool DuringFocusChange => Environment.TickCount64 < focusGraceUntil && SameView
+    // A short handoff window lets the compositor and audio capture settle
+    // without blanking a valid overlay band on the first frame back.
+    internal bool FocusChanging => Environment.TickCount64 < focusGraceUntil && SameView;
+    bool DuringFocusChange => FocusChanging
         && (background || Win.GetForegroundWindow() == target);
 
     public async void Poll(bool foregroundOnly = false)
@@ -141,9 +153,16 @@ internal sealed class Tracker : IDisposable
             background = allowBackground;
             Invalidate();
         }
-        if (Current != null && (!Current.Valid || (!background && target != Win.GetForegroundWindow())))
+        nint foreground = Win.GetForegroundWindow();
+        if (Current != null && !Current.Valid)
         {
             Invalidate(65);
+        }
+        else if (Current != null && !background && target != foreground && Win.IsExplorer(foreground))
+        {
+            // A different Explorer window is now active. Let the in-flight
+            // layout discovery swap owners; do not blank the old band first.
+            nextScan = Math.Min(nextScan, now);
         }
         if (Current != null && Win.InMenu(target))
         {
@@ -188,11 +207,20 @@ internal sealed class Tracker : IDisposable
                 nextScan = Environment.TickCount64 + 80;
                 return;
             }
-            if (layout == null || !layout.Valid || (!background && layout.Window != Win.GetForegroundWindow()))
+            foreground = Win.GetForegroundWindow();
+            if (layout == null || !layout.Valid)
             {
                 target = 0;
                 Invalidate(500);
                 Status = Strings.WaitingForTiles;
+                return;
+            }
+            if (!background && Win.IsExplorer(foreground) && layout.Window != foreground)
+            {
+                // The read raced another Explorer activation. Keep the old
+                // band intact and retry against the current foreground window;
+                // invalidating here recreates the same focus-switch flicker.
+                nextScan = Environment.TickCount64 + 80;
                 return;
             }
             ApplyLayout(layout);

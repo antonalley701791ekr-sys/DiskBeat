@@ -94,9 +94,37 @@ internal sealed class Layers : IDisposable
     public Layer this[DriveTile t] => windows[t.Letter];
     public void Restack()
     {
-        foreach (var layer in masks.Union(windows.Values))
+        if (last == null)
         {
-            layer.Restack();
+            return;
+        }
+        // An activated app can be inserted between Explorer and its popups.
+        // Lower all affected surfaces together, never one visible tile at a time.
+        nint owner = last.Window;
+        var pending = masks.Concat(windows.Values).Select(l => l.Handle)
+            .Where(h => Win.IsWindowVisible(h) && Win.Owner(h) == owner).ToHashSet();
+        nint above = Win.WindowAbove(owner);
+        while (pending.Count > 0 && above != 0 && (pending.Remove(above) || !Win.IsWindowVisible(above)))
+        {
+            above = Win.WindowAbove(above);
+        }
+        if (pending.Count == 0 || above == 0)
+        {
+            return;
+        }
+        const uint orderOnly = 0x213; // NOOWNERZORDER | NOACTIVATE | NOMOVE | NOSIZE
+        nint batch = Win.BeginDeferWindowPos(pending.Count);
+        foreach (nint handle in pending)
+        {
+            if (batch == 0)
+            {
+                return; // The periodic order check will retry without blanking any tile.
+            }
+            batch = Win.DeferWindowPos(batch, handle, above, 0, 0, 0, 0, orderOnly);
+        }
+        if (batch != 0)
+        {
+            Win.EndDeferWindowPos(batch);
         }
     }
 

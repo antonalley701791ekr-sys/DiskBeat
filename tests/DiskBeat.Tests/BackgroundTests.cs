@@ -48,14 +48,46 @@ internal static partial class Program
             foreach (var drive in layout.Tiles)
             {
                 layers[drive].Draw(drive, new Visual(drive.Available / 2, 1), p);
+                Assert(Win.Owner(layers[drive].Handle) == h, "all capacity strips and virtual drives belong to the view window");
             }
             layers.ShowStatic(p);
             Assert(!Win.IsWindowVisible(layers[tile].Handle) && virtuals.All(t => Win.IsWindowVisible(layers[t].Handle)),
                 "music stop hides only the real-drive strip");
 
             nint mask = layers[virtuals[0]].Handle;
-            layers.Restack();
-            Assert(Win.IsWindowVisible(mask), "device mask remains visible");
+            nint unmasked = layers[virtuals[1]].Handle;
+            bool IntactBeforeEvent()
+            {
+                nint a = VisibleAbove(h), b = VisibleAbove(a);
+                return (a == mask && b == unmasked) || (a == unmasked && b == mask);
+            }
+            for (int i = 0; i < 64; i++)
+            {
+                // Raise the window itself. The compositor can see the new order
+                // before an out-of-context WinEvent callback gets any CPU time.
+                Assert(Win.SetWindowPos(h, 1, 0, 0, 0, 0, 0x13), "lower test view");
+                Assert(Win.SetWindowPos(h, 0, 0, 0, 0, 0, 0x13), "raise test view without activation");
+                Assert(IntactBeforeEvent(), "exposed native device BEFORE the foreground event");
+                tracker.HandleEvent(3, h, 0, 0);
+                tracker.HandleEvent(0x800a, h, -4, 0);
+                tracker.HandleEvent(0x8006, h, -4, 1);
+                tracker.HandleEvent(0x8004, h, -4, 0);
+                Assert(tracker.Current == layout && IntactBeforeEvent(),
+                    "focus, selection and reorder keep the mask above the view immediately");
+            }
+            var other = new NativeWindow();
+            other.CreateHandle(new CreateParams { Style = unchecked((int)0x80000000), ExStyle = 0x08000080 });
+            try
+            {
+                Assert(Win.SetWindowPos(other.Handle, VisibleAbove(h), -23000, -24000, 50, 50, 0x50), "interleave another app");
+                layers.Restack();
+                Assert(IntactBeforeEvent() && VisibleAbove(VisibleAbove(VisibleAbove(h))) == other.Handle,
+                    "group both overlays below the new foreground app without hiding them");
+                tracker.HandleEvent(3, other.Handle, 0, 0);
+                Assert(tracker.Current == layout && Win.IsWindowVisible(mask) && Win.IsWindowVisible(unmasked),
+                    "focus loss keeps the validated overlay band alive");
+            }
+            finally { other.DestroyHandle(); }
             p.VirtualDriveCount = 0;
             tracker.RefreshVirtualDrives();
             layers.Sync(tracker.Current!, true);
@@ -112,7 +144,8 @@ internal static partial class Program
         {
             h = VisibleAbove(h);
             bool ours = remaining.Remove(h);
-            Assert(ours && Win.IsWindowVisible(h), "expected a visible overlay above Explorer");
+            Assert(ours && Win.IsWindowVisible(h) && Win.Owner(h) == layout.Window,
+                $"expected owned layer above Explorer: ours={ours}, overlay={Win.Title(h) == "DiskBeat.Overlay"}, owner={Win.Owner(h)}, window={layout.Window}");
         }
         Assert(Win.GetForegroundWindow() == foreground, "background drawing must not steal focus");
         layers.ShowStatic(p);
