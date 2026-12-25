@@ -16,9 +16,8 @@ internal sealed class Layers : IDisposable
             return;
         }
 
-        if (last?.Window != layout.Window || last.Dpi != layout.Dpi || last.Tiles.Length != layout.Tiles.Length ||
-            count != masks.Count || (count > 0 && !layout.DeviceMasks.AsSpan().SequenceEqual(last.DeviceMasks)) ||
-            layout.Tiles.Where((tile, i) => tile.Letter != last.Tiles[i].Letter || tile.Item != last.Tiles[i].Item).Any())
+        if (last?.Window != layout.Window || last.View != layout.View || last.Dpi != layout.Dpi ||
+            count != masks.Count || (count > 0 && !layout.DeviceMasks.AsSpan().SequenceEqual(last.DeviceMasks)))
         {
             Dispose();
             for (int i = 0; i < count; i++)
@@ -26,11 +25,29 @@ internal sealed class Layers : IDisposable
                 var rect = layout.DeviceMasks[i];
                 masks.Add(new(rect.Size, layout.Dpi, layout.Window, rect.Location));
             }
+        }
+        if (last == null || last.Tiles.Length != layout.Tiles.Length ||
+            layout.Tiles.Where((tile, i) => tile.Letter != last.Tiles[i].Letter || tile.Item != last.Tiles[i].Item).Any())
+        {
+            // A change in virtual count or drive membership must never tear down
+            // unchanged device masks, even when a virtual drive vacates its slot.
+            foreach (var layer in windows.Values.Except(masks))
+            {
+                layer.Dispose();
+            }
+            windows.Clear();
             foreach (var t in layout.Tiles)
             {
                 // A virtual disk and the mask below it share one opaque window.
                 int slot = t.IsVirtual && count > 0 ? Array.IndexOf(layout.DeviceMasks, t.Item) : -1;
                 windows[t.Letter] = slot >= 0 ? masks[slot] : new(t.Item.Size, layout.Dpi, layout.Window);
+            }
+            if (last != null)
+            {
+                foreach (var unused in masks.Except(windows.Values))
+                {
+                    unused.Restore();
+                }
             }
         }
         last = layout;
@@ -75,11 +92,45 @@ internal sealed class Layers : IDisposable
     }
 
     public Layer this[DriveTile t] => windows[t.Letter];
-    public void HideDrives()
+    public void Restack()
     {
-        foreach (var layer in windows.Values)
+        foreach (var layer in masks.Union(windows.Values))
         {
-            layer.Restore();
+            layer.Restack();
+        }
+    }
+
+    public void HideRealDrives()
+    {
+        if (last == null)
+        {
+            return;
+        }
+        foreach (var t in last.Tiles)
+        {
+            if (!t.IsVirtual)
+            {
+                this[t].Hide();
+            }
+        }
+    }
+
+    public void ShowStatic(Preferences preferences)
+    {
+        if (last == null)
+        {
+            return;
+        }
+        foreach (var t in last.Tiles)
+        {
+            if (t.IsVirtual && last.Viewport.Contains(t.Item))
+            {
+                this[t].Draw(t, default, preferences, original: true);
+            }
+            else
+            {
+                this[t].Restore();
+            }
         }
     }
 

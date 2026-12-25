@@ -41,7 +41,7 @@ internal sealed class Program : IDisposable
     {
         Prefs = store.Load();
         Labels.Apply(Prefs.Language);
-        tracker = new(layers.Hide, Prefs);
+        tracker = new(layers, Prefs);
         commands = new(Command);
         tray = new(this);
         Debug = args.Contains("--debug");
@@ -150,6 +150,13 @@ internal sealed class Program : IDisposable
         tracker.Invalidate();
         LastLayout = null;
         tipShown = false;
+    }
+
+    public void RefreshVirtualDrives()
+    {
+        tracker.RefreshVirtualDrives();
+        LastLayout = tracker.Current;
+        clock.Wake();
     }
 
     public void SelectMode(Mode mode)
@@ -336,7 +343,8 @@ internal sealed class Program : IDisposable
                     tray.Notify(Strings.MissingBars);
                 }
             }
-            bool canAnimate = ready && !Paused && !Calibrating && !tracker.Blocked;
+            bool showTiles = ready && !Paused && !Calibrating;
+            bool canAnimate = showTiles && !tracker.Blocked && (Prefs.AnimateInBackground || l!.Window == Win.GetForegroundWindow());
             audio.Active = (canAnimate || settings != null) && !signal.Running;
             if (signal.Running)
             {
@@ -348,9 +356,10 @@ internal sealed class Program : IDisposable
             }
 
             bool paint = canAnimate && (Debug || (frame.Presence(now, Prefs.Silence) > 0 && (Prefs.AnimateText || Prefs.AnimateBar)));
-            bool mask = canAnimate && Prefs.HideOtherDevices && l!.DeviceMasks.Length > 0;
+            bool mask = showTiles && Prefs.HideOtherDevices && l!.DeviceMasks.Length > 0;
+            bool showVirtual = showTiles && !paint && Array.Exists(l!.Tiles, t => t.IsVirtual);
             clock.Rate = paint ? (Debug || Prefs.LowPower ? 30 : 60) : signal.Running ? 30 : 0;
-            if (paint || mask)
+            if (paint || mask || showVirtual)
             {
                 layers.Sync(l!, mask);
                 if (paint)
@@ -360,8 +369,7 @@ internal sealed class Program : IDisposable
                 }
                 else
                 {
-                    // Silence restores the native capacity bars, not the other devices.
-                    layers.HideDrives();
+                    layers.ShowStatic(Prefs);
                 }
                 clearAt = now + 5000;
             }
@@ -427,7 +435,7 @@ internal sealed class Program : IDisposable
 
         foreach (var t in layout.Tiles)
         {
-            if (!layout.Viewport.Contains(t.Item) || (pressed && t.Item.Contains(cursor)))
+            if (!layout.Viewport.Contains(t.Item) || (!t.IsVirtual && pressed && t.Item.Contains(cursor)))
             {
                 layers[t].Restore();
                 continue;

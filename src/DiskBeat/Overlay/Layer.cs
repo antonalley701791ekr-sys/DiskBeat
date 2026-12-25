@@ -12,6 +12,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
     readonly int dpi;
     readonly Point? maskPosition;
     bool visible, blank;
+    DriveTile? idleTile;
     long nextOrderCheck;
     public Layer(Size size, int dpi, nint explorer, Point? maskPosition = null)
     {
@@ -114,6 +115,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
 
     public void DebugTile(DriveTile t)
     {
+        idleTile = null;
         blank = false;
         virtualChrome = null;
         Pixels.Fill(maskPosition.HasValue ? background : 0);
@@ -155,6 +157,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
 
     public void Restore()
     {
+        idleTile = null;
         if (maskPosition is not Point position)
         {
             Hide();
@@ -195,6 +198,14 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
         }
     }
 
+    public void Restack()
+    {
+        if (visible)
+        {
+            EnsureAboveExplorer();
+        }
+    }
+
     void EnsureAboveExplorer()
     {
         // These windows form one contiguous band immediately above Explorer. A
@@ -230,6 +241,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
 
     public void Hide()
     {
+        idleTile = null;
         if (visible)
         {
             Win.ShowWindow(Handle, 0);

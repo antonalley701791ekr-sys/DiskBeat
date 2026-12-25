@@ -10,6 +10,7 @@ internal static partial class Program
     {
         PreferenceTests();
         VirtualTileTests();
+        OverlayLifecycleTests();
         var layout = TestLayout(1);
         var tile = layout.Tiles[0];
         var c = Calibration.From(tile);
@@ -46,8 +47,10 @@ internal static partial class Program
         {
             try
             {
-                File.WriteAllText(path, """{"Mode":"Stereo"}""");
+                File.WriteAllText(path, """{"Mode":"Stereo","VirtualDriveSizeGb":1355,"Drives":{"V1:":{"Gain":2}}}""");
                 var legacy = store.Load();
+                Assert(legacy.VirtualSizeGb("V1:") == 1355 && legacy.VirtualSizeGb("V2:") == 1355 && legacy.Drive("V1:").Gain == 2,
+                    "old global capacity applies to existing and new virtual drives");
                 Assert(legacy.Mode == Mode.Stereo && !legacy.Proximity && legacy.AnimateInBackground && legacy.HideOtherDevices && legacy.AutoTiles
                     && legacy.Language == UiLanguage.System, "missing keys get new defaults without losing other settings");
                 File.WriteAllText(path, "{invalid");
@@ -60,10 +63,16 @@ internal static partial class Program
                 pref.AutoTiles = false;
                 pref.Calibrations["A:"] = c;
                 pref.Drive("A:").Role = Role.Drop;
+                pref.Drive("A:").VirtualSizeGb = 133;
+                pref.Drive("V1:").VirtualSizeGb = 128;
+                pref.Drive("V2:").VirtualSizeGb = 987654;
+                pref.Drive("V3:").VirtualSizeGb = -7;
                 pref.Validate();
                 store.Schedule(pref);
                 store.Flush();
                 var read = store.Load();
+                Assert(read.Drive("A:").VirtualSizeGb == null && read.VirtualSizeGb("V1:") == 128 && read.VirtualSizeGb("V2:") == 65536
+                    && read.VirtualSizeGb("V3:") == 1 && read.VirtualSizeGb("V4:") == 500, "persist bounded per-virtual-drive capacities only");
                 Assert(read.Mode == Mode.Conservation && read.Calibrations["A:"] == c && read.Drive("A:").Role == Role.Drop, "roundtrip");
                 Assert(read.Proximity && read.Language == UiLanguage.English && !read.AnimateInBackground && !read.HideOtherDevices && !read.AutoTiles,
                     "explicit choices survive restart");

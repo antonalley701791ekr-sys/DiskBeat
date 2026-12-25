@@ -41,7 +41,7 @@ internal static class Inspector
         var app = new Application { ShutdownMode = ShutdownMode.OnExplicitShutdown };
         var prefs = new Preferences();
         using var layers = new Layers();
-        using var tracker = new Tracker(layers.Hide, prefs);
+        using var tracker = new Tracker(layers, prefs);
         long start = Environment.TickCount64, seen = 0;
         double[] levels = [-1, .10, .50, .90, .95, .999];
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(40) };

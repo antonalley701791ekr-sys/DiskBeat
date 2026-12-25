@@ -18,6 +18,7 @@ internal static partial class Program
 
         checks++;
     }
+    [STAThread]
     static int Main(string[] args)
     {
         if (args.Contains("--arrange"))
@@ -42,7 +43,7 @@ internal static partial class Program
         AudioTests();
         CapacityTests();
         ExtraTests();
-        Console.WriteLine($"PASS: {checks} checks.");
+        Console.WriteLine($"PASS: {checks} checks. Process: {IntPtr.Size * 8}-bit.");
         return 0;
     }
     static partial void ExtraTests();

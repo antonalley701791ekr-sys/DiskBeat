@@ -85,6 +85,18 @@ internal static partial class Program
         string label = DiskBeat.Strings.VirtualDriveName;
         Assert(first.DisplayLabel == $"{label} (G:)" && tiles[2].DisplayLabel == $"{label} (I:)", "skip local and mapped letters");
         Assert(first.Letter == "V1:" && tiles[2].Letter == "V2:", "stable virtual channel keys");
+        var custom = new Preferences { VirtualDriveCount = 2, VirtualDriveSizeGb = 1355, VirtualDriveFreePercent = 25 };
+        custom.Drive("V1:").VirtualSizeGb = 128;
+        var sized = VirtualTiles.Add(layout, custom).Tiles;
+        Assert(sized[1].Total == 128L << 30 && sized[1].Available == 32L << 30 && sized[2].Total == 1355L << 30
+            && sized[2].Available == sized[2].Total / 4 && sized[1].NativeText == Capacity.Space(32L << 30, 128L << 30),
+            "independent capacities feed both the bar and native text");
+        custom.VirtualDriveSizeGb = 1024;
+        var moved = VirtualTiles.Add(layout with { AssignedLetters = ['D'] }, custom).Tiles;
+        Assert(moved[1].Name != first.Name && moved[1].Total == sized[1].Total && moved[2].Total == 1L << 40,
+            "an override follows the stable slot, not the display letter or shared default");
+        custom.Drive("V1:").VirtualSizeGb = null;
+        Assert(VirtualTiles.Add(layout, custom).Tiles[1].Total == 1L << 40, "reset one drive to the current default");
         Assert(first.Icon == new Rectangle(38, 93, 77, 72) && first.Title == new Rectangle(115, 91, 254, 26)
             && first.Bar == new Rectangle(116, 118, 252, 22) && first.Text == new Rectangle(115, 141, 254, 26), "copy Explorer geometry");
 
@@ -101,6 +113,12 @@ internal static partial class Program
         var b = layer.Compose(first, new(400L << 30, 0), p).ToArray();
         Assert(title.SequenceEqual(Region(b, first.Title)) && icon.SequenceEqual(Region(b, first.Icon))
             && !Region(a, first.Bar).SequenceEqual(Region(b, first.Bar)), "animate capacity without changing name or icon");
+        var idle = layer.Compose(first, default, p).ToArray();
+        Assert(idle.Length == a.Length && !idle.SequenceEqual(b) && idle.SequenceEqual(layer.Compose(first, new(1, 1), p, original: true).ToArray())
+            && idle.SequenceEqual(layer.Compose(first, new(0, 1), new Preferences { AnimateBar = false, AnimateText = false }).ToArray()),
+            "silence and disabled animations show the configured static virtual disk, not the last frame");
+        var narrow = first with { Text = new Rectangle(first.Text.Location, new Size(50, first.Text.Height)) };
+        Assert(layer.Compose(narrow, default, p).Length == a.Length, "narrow labels cannot erase a whole virtual disk");
         var renamed = layer.Compose(first with { Name = tiles[2].Name }, new(400L << 30, 0), p).ToArray();
         Assert(!title.SequenceEqual(Region(renamed, first.Title)), "refresh cached title on letter change");
         foreach (bool animateBar in new[] { true, false })

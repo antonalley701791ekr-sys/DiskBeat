@@ -107,10 +107,12 @@
   <data name="VirtualDrives" xml:space="preserve"><value>虚拟磁盘</value></data>
   <data name="VirtualDriveName" xml:space="preserve"><value>虚拟磁盘</value></data>
   <data name="ReservedDevices" xml:space="preserve"><value>启动时或首次打开「此电脑」时切换到平铺，不影响普通文件夹。隐藏网盘、光驱时优先排列本地磁盘。资源管理器可能记住视图和排序。</value></data>
-  <data name="VirtualHint" xml:space="preserve"><value>律动时按空闲盘符显示虚拟磁盘。盘符仅用于显示，不挂载磁盘、不创建分区，也不占用真实空间。</value></data>
+  <data name="VirtualHint" xml:space="preserve"><value>音乐停止后，虚拟磁盘仍显示初始可用空间。可为每块盘单独输入容量（1–65536 GB）。仅用于显示，不挂载磁盘，也不占用真实空间。</value></data>
   <data name="VirtualCount" xml:space="preserve"><value>虚拟磁盘数量</value></data>
   <data name="DriveUnit" xml:space="preserve"><value> 块</value></data>
-  <data name="DriveSize" xml:space="preserve"><value>每块容量</value></data>
+  <data name="DriveSize" xml:space="preserve"><value>默认容量</value></data>
+  <data name="UseDefault" xml:space="preserve"><value>使用默认值</value></data>
+  <data name="SizeHint" xml:space="preserve"><value>请输入 1 到 65536 之间的整数（GB）</value></data>
   <data name="InitialFree" xml:space="preserve"><value>初始可用空间</value></data>
   <data name="AddDrive" xml:space="preserve"><value>添加一块虚拟磁盘</value></data>
   <data name="RemoveDrive" xml:space="preserve"><value>移除最后一块</value></data>

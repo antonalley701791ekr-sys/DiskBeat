@@ -25,6 +25,7 @@ internal partial class SettingsWindow : Window
         Sections.SelectionChanged += (_, _) => { Scroll.ScrollToTop(); Reload(); };
         PauseButton.Click += (_, _) => host.Command(1);
         Open.Click += (_, _) => Program.OpenComputer();
+        Closing += (_, _) => { if (IsKeyboardFocusWithin) { Keyboard.ClearFocus(); } };
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); } };
         RefreshLanguage();
     }
@@ -109,7 +110,9 @@ internal partial class SettingsWindow : Window
         Body.Children.Add(t);
     }
 
-    void Pair(string label, FrameworkElement value, double width = 220)
+    void Pair(string label, FrameworkElement value, double width = 220) => Body.Children.Add(PairRow(label, value, width));
+
+    internal static Grid PairRow(string label, FrameworkElement value, double width)
     {
         var row = new Grid { Margin = new Thickness(0, 5, 0, 5), MinHeight = 26 };
         row.ColumnDefinitions.Add(new()
@@ -127,7 +130,7 @@ internal partial class SettingsWindow : Window
         System.Windows.Automation.AutomationProperties.SetLabeledBy(value, caption);
         Grid.SetColumn(value, 1);
         row.Children.Add(value);
-        Body.Children.Add(row);
+        return row;
     }
 
     void Buttons(params (string Text, Action Click)[] entries)
@@ -289,20 +292,30 @@ internal partial class SettingsWindow : Window
     {
         TitleRow(Strings.VirtualDrives);
         Note(Strings.VirtualHint);
-        Range(Strings.VirtualCount, 0, 12, 1, P.VirtualDriveCount, x => { P.VirtualDriveCount = (int)x; host.Recheck(); }, Strings.DriveUnit);
-        Range(Strings.DriveSize, 1, 4096, 1, P.VirtualDriveSizeGb, x => { P.VirtualDriveSizeGb = (long)x; host.Recheck(); }, " GB");
-        Range(Strings.InitialFree, 1, 99, 1, P.VirtualDriveFreePercent, x => { P.VirtualDriveFreePercent = x; host.Recheck(); }, "%");
+        var capacities = new VirtualCapacityEditors(P, () => host.LastLayout, () =>
+        {
+            host.RefreshVirtualDrives();
+            host.Changed();
+        });
+        Range(Strings.VirtualCount, 0, 12, 1, P.VirtualDriveCount, x =>
+        {
+            P.VirtualDriveCount = (int)x;
+            host.RefreshVirtualDrives();
+            capacities.Rebuild();
+        }, Strings.DriveUnit);
+        Range(Strings.InitialFree, 1, 99, 1, P.VirtualDriveFreePercent, x => { P.VirtualDriveFreePercent = x; host.RefreshVirtualDrives(); }, "%");
         Buttons((Strings.AddDrive, () =>
         {
             P.VirtualDriveCount = Math.Min(12, P.VirtualDriveCount + 1);
-            host.Recheck();
+            host.RefreshVirtualDrives();
             host.Changed(true);
         }), (Strings.RemoveDrive, () =>
         {
             P.VirtualDriveCount = Math.Max(0, P.VirtualDriveCount - 1);
-            host.Recheck();
+            host.RefreshVirtualDrives();
             host.Changed(true);
         }));
+        Body.Children.Add(capacities);
 
         TitleRow(Strings.PhysicalDrives);
         var cache = new DriveCache();

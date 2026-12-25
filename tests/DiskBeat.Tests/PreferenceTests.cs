@@ -1,12 +1,49 @@
 using System.Globalization;
 using System.Reflection;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
 using DiskBeat;
 using DiskBeat.UI;
 
 internal static partial class Program
 {
+    static void CapacityEditorTests()
+    {
+        var p = new Preferences { VirtualDriveCount = 2, VirtualDriveSizeGb = 1355 };
+        int changes = 0;
+        var editors = new VirtualCapacityEditors(p, () => null, () => changes++);
+        StackPanel Controls(int i) => (StackPanel)((Grid)editors.Children[i]).Children[1];
+        TextBox Box(int i) => (TextBox)Controls(i).Children[0];
+        Button Reset(int i) => (Button)Controls(i).Children[2];
+        void Edit(int i, string value)
+        {
+            var box = Box(i);
+            box.Text = value;
+            box.RaiseEvent(new KeyboardFocusChangedEventArgs(Keyboard.PrimaryDevice, 0, box, null)
+            {
+                RoutedEvent = Keyboard.LostKeyboardFocusEvent
+            });
+        }
+        Assert(editors.Children.Count == 3 && Box(1).Text == "1355" && !Reset(1).IsEnabled, "capacity fields present on first opening");
+        Edit(1, "256");
+        Edit(0, "2048");
+        Assert(Box(1).Text == "256" && Reset(1).IsEnabled && Box(2).Text == "2048" && !Reset(2).IsEnabled,
+            "only inherited fields follow a default change");
+        Edit(1, "65537");
+        Edit(1, "");
+        Assert(changes == 2 && Box(1).Text == "256", "invalid input cannot overwrite capacity");
+        p.VirtualDriveCount = 12;
+        editors.Rebuild();
+        Assert(editors.Children.Count == 13 && Box(1).Text == "256" && Box(12).Text == "2048", "count updates keep independent fields");
+        Reset(1).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert(changes == 3 && Box(1).Text == "2048" && !Reset(1).IsEnabled && p.Drive("V1:").VirtualSizeGb == null,
+            "reset button restores inheritance");
+    }
+
     static void PreferenceTests()
     {
+        CapacityEditorTests();
         var defaults = new Preferences();
         Assert(defaults.AnimateInBackground && !defaults.Proximity && defaults.Language == UiLanguage.System, "new settings defaults");
         defaults.Language = (UiLanguage)99;

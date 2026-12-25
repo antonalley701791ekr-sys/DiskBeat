@@ -18,7 +18,7 @@ internal record Calibration(RelativeBox Bar, RelativeBox Text)
 
 internal static class TileResolver
 {
-    // Caller hides every layer and lets DWM commit before reading a tile.
+    // Caller clears real capacity strips and lets DWM commit before reading a tile.
     [DllImport("dwmapi.dll")] internal static extern int DwmFlush();
     public static Bitmap? Capture(Layout layout, DriveTile t)
     {

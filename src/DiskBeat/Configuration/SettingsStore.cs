@@ -58,7 +58,7 @@ internal sealed partial class Preferences
         Cooldown = Limit(Cooldown, Math.Max(200, DropHold), 8000);
         DropSensitivity = Limit(DropSensitivity, .5, 2);
         VirtualDriveCount = Math.Clamp(VirtualDriveCount, 0, 12);
-        VirtualDriveSizeGb = Math.Clamp(VirtualDriveSizeGb, 1, 65536);
+        VirtualDriveSizeGb = Math.Clamp(VirtualDriveSizeGb, 1, MaxVirtualSizeGb);
         VirtualDriveFreePercent = Limit(VirtualDriveFreePercent, 1, 99);
         if (!ValidHex(Blue))
         {
@@ -81,6 +81,8 @@ internal sealed partial class Preferences
                 Drives.Remove(key);
                 continue;
             }
+            drive.VirtualSizeGb = IsVirtualDrive(key) && drive.VirtualSizeGb is long size
+                ? Math.Clamp(size, 1, MaxVirtualSizeGb) : null;
             drive.Low = Limit(drive.Low, 10, 19980);
             drive.High = Limit(drive.High, drive.Low + 20, 20000);
             drive.Gain = Limit(drive.Gain, .1, 4);

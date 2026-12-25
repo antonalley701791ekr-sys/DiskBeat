@@ -18,6 +18,9 @@ internal enum Direction
 }
 internal sealed class DrivePreferences
 {
+    // Null keeps the shared capacity used by older settings files.
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public long? VirtualSizeGb { get; set; }
     public bool Enabled { get; set; } = true;
     public Role Role { get; set; }
     public double Low { get; set; } = 20;
@@ -77,8 +80,10 @@ internal sealed partial class Preferences
     public double DropSensitivity { get; set; } = 1;
     public Dictionary<string, DrivePreferences> Drives { get; set; } = [];
     public int VirtualDriveCount { get; set; }
+    public const long MaxVirtualSizeGb = 65536;
     public long VirtualDriveSizeGb { get; set; } = 500;
     public double VirtualDriveFreePercent { get; set; } = 70;
+    public long VirtualSizeGb(string key) => Math.Clamp(Drives.GetValueOrDefault(key)?.VirtualSizeGb ?? VirtualDriveSizeGb, 1, MaxVirtualSizeGb);
     public static string VirtualDriveKey(int index) => "V" + (index + 1) + ":";
     public static bool IsVirtualDrive(string key)
     {

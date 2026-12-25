@@ -1,6 +1,8 @@
 using DiskBeat.Explorer;
 using DiskBeat.Native;
 using DiskBeat.Overlay;
+using System.Drawing;
+using System.Windows.Forms;
 
 internal static partial class Program
 {
@@ -9,6 +11,64 @@ internal static partial class Program
     {
         do { h = Win.WindowAbove(h); } while (h != 0 && !Win.IsWindowVisible(h));
         return h;
+    }
+
+    // Real HWNDs, but off screen and non-activating. Exercise the same WinEvent
+    // handler without changing the user's Explorer layout or taking focus.
+    static void OverlayLifecycleTests()
+    {
+        var shell = new NativeWindow();
+        shell.CreateHandle(new CreateParams
+        {
+            Caption = "DiskBeat.Tests.View", Style = unchecked((int)0x80000000), ExStyle = 0x08000080
+        });
+        try
+        {
+            nint h = shell.Handle;
+            Assert(Win.SetWindowPos(h, 1, -24000, -24000, 900, 300, 0x50), "create off-screen test view");
+            var area = Win.Bounds(h);
+            int dpi = (int)Win.GetDpiForWindow(h);
+            Rectangle At(Rectangle r) => new(area.X + 10 + r.X, area.Y + 10 + r.Y, r.Width, r.Height);
+            var tile = TestLayout(1).Tiles[0];
+            tile = tile with { Item = At(tile.Item), Bar = At(tile.Bar), Text = At(tile.Text) };
+            var hidden = At(new Rectangle(256, 0, 250, 56));
+            var physical = new Layout(h, h, area, area, Win.Title(h), dpi, [tile])
+            {
+                DeviceMasks = [hidden], Occupied = [tile.Item, hidden]
+            };
+            Assert(physical.Valid, "off-screen view has stable geometry");
+            var p = new Preferences { VirtualDriveCount = 2 };
+            using var layers = new Layers();
+            using var tracker = new Tracker(layers, p);
+            tracker.ApplyLayout(physical);
+            var layout = tracker.Current!;
+            layers.Sync(layout, true);
+            var virtuals = layout.Tiles.Where(t => t.IsVirtual).ToArray();
+            Assert(virtuals.Length == 2 && virtuals[0].Item == hidden, "masked and unmasked virtual slots");
+            foreach (var drive in layout.Tiles)
+            {
+                layers[drive].Draw(drive, new Visual(drive.Available / 2, 1), p);
+            }
+            layers.ShowStatic(p);
+            Assert(!Win.IsWindowVisible(layers[tile].Handle) && virtuals.All(t => Win.IsWindowVisible(layers[t].Handle)),
+                "music stop hides only the real-drive strip");
+
+            nint mask = layers[virtuals[0]].Handle;
+            layers.Restack();
+            Assert(Win.IsWindowVisible(mask), "device mask remains visible");
+            p.VirtualDriveCount = 0;
+            tracker.RefreshVirtualDrives();
+            layers.Sync(tracker.Current!, true);
+            Assert(Win.IsWindowVisible(mask) && VisibleAbove(h) == mask, "removing a virtual drive keeps its underlying mask in place");
+            p.HideOtherDevices = false;
+            p.VirtualDriveCount = 1;
+            tracker.RefreshVirtualDrives();
+            layers.Sync(tracker.Current!, false);
+            layers.ShowStatic(p);
+            var plain = tracker.Current!.Tiles.Single(t => t.IsVirtual);
+            Assert(Win.IsWindowVisible(layers[plain].Handle) && plain.Item != hidden, "silent virtual drive without any device masks");
+        }
+        finally { shell.DestroyHandle(); }
     }
 
     // Opt-in desktop smoke test. Open This PC in Tiles view, then focus another app.
@@ -46,16 +106,18 @@ internal static partial class Program
             layers[tile].Draw(tile, new Visual(tile.Available, 0), p);
         }
         var remaining = tiles.Select(t => layers[t].Handle).Concat(maskHandles).ToHashSet();
+        layers.Restack();
         h = layout.Window;
         while (remaining.Count > 0)
         {
             h = VisibleAbove(h);
-            Assert(remaining.Remove(h) && Win.IsWindowVisible(h), "only our layers directly above Explorer");
+            bool ours = remaining.Remove(h);
+            Assert(ours && Win.IsWindowVisible(h), "expected a visible overlay above Explorer");
         }
         Assert(Win.GetForegroundWindow() == foreground, "background drawing must not steal focus");
-        layers.HideDrives();
-        Assert(tiles.All(t => Win.IsWindowVisible(layers[t].Handle) == layout.DeviceMasks.Contains(t.Item)),
-            "silence restores native bars and leaves only device masks visible");
+        layers.ShowStatic(p);
+        Assert(tiles.All(t => Win.IsWindowVisible(layers[t].Handle) == t.IsVirtual),
+            "silence restores native bars and keeps virtual drives visible");
         if (maskHandles.Count > 0)
         {
             Assert(maskHandles.All(Win.IsWindowVisible), "devices stay hidden during silence");

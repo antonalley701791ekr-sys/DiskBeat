@@ -19,7 +19,9 @@ internal sealed unsafe partial class Layer
     }
     void SampleVirtual(DriveTile t)
     {
-        var sample = new Point(t.Item.Right - 2, t.Item.Bottom - 2);
+        // An idle tile can first appear in the background. Sample the gutter
+        // when Explorer returns to the foreground, never our own cached pixels.
+        var sample = new Point(t.Item.Left - 2, t.Item.Top + t.Item.Height / 2);
         if (sampled || explorer != Win.GetForegroundWindow() || Win.GetAncestor(Win.WindowFromPoint(sample), 2) != explorer)
         {
             return;
@@ -43,6 +45,7 @@ internal sealed unsafe partial class Layer
     {
         background = color;
         virtualChrome = null;
+        idleTile = null;
         bool dark = (color & 0xff0000) < 0x800000;
         foreground = dark ? 0xffc8c8c8 : 0xff6d6d6d;
         edge = dark ? 0xff8a8a8a : 0xffbcbcbc;
@@ -142,11 +145,15 @@ internal sealed unsafe partial class Layer
 
     public void Draw(DriveTile t, Visual state, Preferences p, bool original = false)
     {
-        if (!t.Located || t.Selected || state.Presence <= 0 || (!p.AnimateBar && !p.AnimateText))
+        bool idle = state.Presence <= 0 || (!p.AnimateBar && !p.AnimateText);
+        if (!t.Located || t.Selected || (idle && !t.IsVirtual))
         {
             Restore();
             return;
         }
+        // Explorer has no native pixels to restore for a virtual drive. Keep its
+        // configured capacity visible without re-rasterizing every idle tick.
+        bool showStatic = t.IsVirtual && (idle || original);
         if (t.IsVirtual && !maskPosition.HasValue)
         {
             SampleVirtual(t);
@@ -155,7 +162,13 @@ internal sealed unsafe partial class Layer
         {
             Sample(t);
         }
+        if (showStatic && visible && idleTile == t)
+        {
+            CheckOrder();
+            return;
+        }
         blank = false;
+        idleTile = showStatic ? t : null;
         if (Compose(t, state, p, original).IsEmpty)
         {
             Restore();
@@ -171,6 +184,7 @@ internal sealed unsafe partial class Layer
     {
         if (t.IsVirtual)
         {
+            original |= state.Presence <= 0 || (!p.AnimateBar && !p.AnimateText);
             DrawVirtualChrome(t);
         }
         else
@@ -199,8 +213,9 @@ internal sealed unsafe partial class Layer
         if (p.AnimateBar || t.IsVirtual)
         {
             var r = Local(t, t.Bar);
-            double used = p.AnimateBar ? state.Used(t.Total) : t.Used;
-            uint fill = p.AnimateBar ? tint : t.Used >= .90 ? 0xffda2626 : 0xff26a0da;
+            bool animate = p.AnimateBar && !original;
+            double used = animate ? state.Used(t.Total) : t.Used;
+            uint fill = animate ? tint : t.Used >= .90 ? 0xffda2626 : 0xff26a0da;
             Fill(r.X, r.Y, r.Width, r.Height, edge);
             Fill(r.X + 1, r.Y + 1, r.Width - 2, r.Height - 2, slot);
             Fill(r.X + 1, r.Y + 1, (int)Math.Round((r.Width - 2) * used), r.Height - 2, fill);
@@ -215,7 +230,18 @@ internal sealed unsafe partial class Layer
             int anchor = original ? nativeAnchor : Math.Max((int)Math.Round(nativeAnchor + (suffixX - nativeAnchor) * state.Presence), numberWidth + 1);
             if (x + anchor + suffixWidth > r.Right || textHeight > r.Height + 2)
             {
-                return [];
+                if (!t.IsVirtual)
+                {
+                    return [];
+                }
+                // Even a narrow tile must not disappear when a value gets wider.
+                Fill(r.X, r.Y, r.Width, r.Height, background);
+                var bounds = new Win.Rect { L = x, T = r.Top, R = r.Right, B = r.Bottom };
+                string text = value + " " + suffix;
+                Win.SetTextColor(dc, foreground & 0xffffff);
+                Win.DrawText(dc, text, text.Length, ref bounds, 0x8824); // single line, centered vertically, end ellipsis
+                Opaque(r);
+                return Pixels;
             }
             Fill(r.X, r.Y, r.Width, r.Height, background);
             Write(value, x, y, p.ColorNumbers && !original ? Blend(foreground, tint, state.Presence) : foreground);

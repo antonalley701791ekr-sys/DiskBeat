@@ -107,10 +107,12 @@
   <data name="VirtualDrives" xml:space="preserve"><value>Virtual drives</value></data>
   <data name="VirtualDriveName" xml:space="preserve"><value>Virtual Disk</value></data>
   <data name="ReservedDevices" xml:space="preserve"><value>Switch This PC to Tiles at startup or when first opened, without changing regular folders. Move local disks ahead of hidden devices. Explorer may remember the view and sort order.</value></data>
-  <data name="VirtualHint" xml:space="preserve"><value>Virtual drives use unused letters for display only. They don’t mount disks, create partitions or use storage.</value></data>
+  <data name="VirtualHint" xml:space="preserve"><value>Virtual drives show their initial free space when music stops. Set each capacity separately (1–65536 GB). These drives are for display only and use no disk space.</value></data>
   <data name="VirtualCount" xml:space="preserve"><value>Number of drives</value></data>
   <data name="DriveUnit" xml:space="preserve"><value></value></data>
-  <data name="DriveSize" xml:space="preserve"><value>Capacity per drive</value></data>
+  <data name="DriveSize" xml:space="preserve"><value>Default capacity</value></data>
+  <data name="UseDefault" xml:space="preserve"><value>Use default</value></data>
+  <data name="SizeHint" xml:space="preserve"><value>Enter a whole number from 1 to 65536 (GB)</value></data>
   <data name="InitialFree" xml:space="preserve"><value>Initial free space</value></data>
   <data name="AddDrive" xml:space="preserve"><value>Add virtual drive</value></data>
   <data name="RemoveDrive" xml:space="preserve"><value>Remove last drive</value></data>

@@ -41,9 +41,7 @@ internal static class VirtualTiles
         var blocked = layout.Occupied.Where(r => !reusable.Contains(r)).Concat(real.Select(t => t.Item)).ToArray();
         var added = new List<DriveTile>(count);
         var (icon, title, bar, text) = Parts(template, reference, layout.Dpi);
-        long total = Math.Clamp(p.VirtualDriveSizeGb, 1, 65536) * GiB;
-        long free = (long)decimal.Round(total * ((decimal)Math.Clamp(p.VirtualDriveFreePercent, 1, 99) / 100m), 0, MidpointRounding.AwayFromZero);
-        string native = Capacity.Space(free, total);
+        decimal freeRatio = (decimal)Math.Clamp(p.VirtualDriveFreePercent, 1, 99) / 100m;
         string label = Strings.VirtualDriveName;
         char next = 'D';
 
@@ -64,6 +62,9 @@ internal static class VirtualTiles
                 }
                 string name = next <= 'Z' ? $"{label} ({next++}:)" : $"{label} {added.Count + 1}";
                 string key = Preferences.VirtualDriveKey(added.Count);
+                long total = p.VirtualSizeGb(key) * GiB;
+                long free = (long)decimal.Round(total * freeRatio, 0, MidpointRounding.AwayFromZero);
+                string native = Capacity.Space(free, total);
                 Rectangle At(Rectangle r) => new(item.X + r.X - template.X, item.Y + r.Y - template.Y, r.Width, r.Height);
                 added.Add(new DriveTile(key, name, item, At(bar), At(text), native, false, "虚拟", total, free)
                 {
