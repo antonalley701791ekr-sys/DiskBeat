@@ -20,7 +20,7 @@ internal sealed class Tracker : IDisposable
     Point lastOrigin;
     bool AllowBackground => Preferences.AnimateInBackground || Preferences.HideOtherDevices || Preferences.VirtualDriveCount > 0;
     public bool Moving => move != MovePhase.None;
-    public bool Blocked => Moving || Win.InMenuOrMove(target);
+    public bool Blocked => Win.InMenu(target);
     nint target;
     Layout? physical;
     public Layout? Current { get; private set; }

@@ -24,13 +24,18 @@ internal static partial class Win
     }
     [DllImport(User)] static extern uint GetWindowThreadProcessId(nint h, nint pid);
     [DllImport(User)] static extern bool GetGUIThreadInfo(uint id, ref GuiInfo gui);
-    internal static bool InMenuOrMove(nint h)
+    // Both states block shell discovery. Only a menu blocks drawing into
+    // child layers that already have a position in the Explorer view.
+    const int MoveSize = 0x02, Menu = 0x04 | 0x08 | 0x10;
+    internal static bool InMenu(nint h) => (GuiFlags(h) & Menu) != 0;
+    internal static bool InMenuOrMove(nint h) => (GuiFlags(h) & (Menu | MoveSize)) != 0;
+    static int GuiFlags(nint h)
     {
         GuiInfo gui = new()
         {
             Size = Marshal.SizeOf<GuiInfo>()
         };
-        return GetGUIThreadInfo(GetWindowThreadProcessId(h, 0), ref gui) && (gui.Flags & 0x1e) != 0;
+        return GetGUIThreadInfo(GetWindowThreadProcessId(h, 0), ref gui) ? gui.Flags : 0;
     }
     [StructLayout(LayoutKind.Sequential)]
     struct ScrollInfo { internal int Size, Mask, Min, Max, Page, Position, Track; }

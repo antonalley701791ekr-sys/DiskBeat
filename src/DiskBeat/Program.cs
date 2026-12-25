@@ -328,8 +328,12 @@ internal sealed class Program : IDisposable
                     l = null;
                 }
             }
-            bool ready = l is { Tiles.Length: > 0 } && l.Valid;
-            if (ready && l != null)
+            bool aligned = false;
+            bool ready = l is { Tiles.Length: > 0 } && l.CanRender(out aligned);
+            // Keep audio and child-local rendering live during a drag. Wait for
+            // the post-move scan before sampling the screen or hit-testing.
+            bool useScreen = aligned && !tracker.Moving;
+            if (useScreen && l != null)
             {
                 LastLayout = l;
                 if (armedUntil > 0 && l.Window == Win.GetForegroundWindow())
@@ -349,8 +353,8 @@ internal sealed class Program : IDisposable
             // A foreground app naturally covers the child layers. Keep the last
             // frame until the view is active again or the tracker invalidates it.
             bool retainForFocus = ready && !Prefs.AnimateInBackground && (!foregroundView || tracker.FocusChanging);
-            // Keep the last frame attached until Explorer finishes moving and the view is rescanned.
-            bool retainForReflow = l is { Tiles.Length: > 0 } && !Paused && !Calibrating && (tracker.Moving || !ready);
+            // Preserve the last frame only if the local geometry itself changed.
+            bool retainForReflow = !ready && l is { Tiles.Length: > 0 } && !Paused && !Calibrating;
             audio.Active = (canAnimate || settings != null) && !signal.Running;
             if (signal.Running)
             {
@@ -365,17 +369,17 @@ internal sealed class Program : IDisposable
             bool mask = showTiles && Prefs.HideOtherDevices && l!.DeviceMasks.Length > 0;
             bool showVirtual = showTiles && !paint && Array.Exists(l!.Tiles, t => t.IsVirtual);
             clock.Rate = paint ? (Debug || Prefs.LowPower ? 30 : 60) : signal.Running ? 30 : 0;
-            if (!retainForReflow && (paint || mask || showVirtual))
+            if (paint || mask || showVirtual)
             {
-                layers.Sync(l!, mask);
+                layers.Sync(l!, mask, useScreen);
                 if (paint)
                 {
-                    Render(l!, now);
+                    Render(l!, now, useScreen);
                     rendered++;
                 }
                 else
                 {
-                    layers.ShowStatic(Prefs);
+                    layers.ShowStatic(Prefs, useScreen);
                 }
                 clearAt = now + 5000;
             }
@@ -425,11 +429,11 @@ internal sealed class Program : IDisposable
         }
     }
 
-    void Render(Layout layout, long now)
+    void Render(Layout layout, long now, bool useScreen)
     {
-        bool pressed = Win.GetAsyncKeyState(1) < 0;
+        bool pressed = useScreen && Win.GetAsyncKeyState(1) < 0;
         var cursor = new System.Drawing.Point(int.MinValue, int.MinValue);
-        if ((Prefs.Proximity || pressed) && Win.GetCursorPos(out var point)
+        if (useScreen && (Prefs.Proximity || pressed) && Win.GetCursorPos(out var point)
             && Win.GetAncestor(Win.WindowFromPoint(point), 2) == layout.Window)
         {
             cursor = point;
@@ -452,7 +456,7 @@ internal sealed class Program : IDisposable
             }
             else
             {
-                layers[t].Draw(t, engine[t], Prefs);
+                layers[t].Draw(t, engine[t], Prefs, useScreen: useScreen);
             }
         }
     }

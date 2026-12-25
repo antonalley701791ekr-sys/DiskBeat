@@ -90,13 +90,15 @@ internal static partial class Program
                 tracker.Poll();
                 Assert(tracker.Current != null && tracker.Moving && Covers(v, mask, Hidden()),
                     "location events and polling must not hide the device mask");
-                Assert(tracker.Blocked, "do not repaint while dragging");
+                var cached = tracker.Current!;
+                Assert(!tracker.Blocked && cached.CanRender(out bool aligned) && aligned == (cached.Bounds.Location == new Point(x, y)),
+                    "translation keeps animation enabled, but only the original screen position permits sampling");
             }
             void FinishMove()
             {
                 tracker.HandleEvent(11, h, 0, 0);
-                Assert(tracker.Moving && tracker.Blocked && Covers(v, mask, Hidden()),
-                    "keep the last frame until the post-move scan");
+                Assert(tracker.Moving && !tracker.Blocked && tracker.Current!.CanRender(out bool aligned) && !aligned
+                    && Covers(v, mask, Hidden()), "animation and masking continue while waiting for the post-move scan");
                 tracker.ApplyLayout(ReadLayout());
                 layers.Sync(tracker.Current!, true);
                 layers.ShowStatic(p);
@@ -107,6 +109,14 @@ internal static partial class Program
             for (int i = 0; i < 64; i++)
             {
                 Move(-24000 + i * 7, -24000 - i * 13);
+                layers.Sync(layout, true, useScreen: false);
+                foreach (var drive in layout.Tiles)
+                {
+                    layers[drive].Draw(drive, new Visual(drive.Total / 64 * i, 0), p, useScreen: false);
+                    var item = layout.InView(drive.Item);
+                    item.Offset(Win.Bounds(v).Location);
+                    Assert(Covers(v, layers[drive].Handle, item), "live frames stay attached to real and virtual slots during a drag");
+                }
             }
             FinishMove();
             Assert(layers[virtuals[1]].Handle == unmasked && Covers(v, unmasked, tracker.Current!.Tiles[2].Item),
@@ -127,7 +137,7 @@ internal static partial class Program
             Assert(!Win.IsWindowVisible(mask) && Covers(v, layers[plain].Handle, plain.Item) && plain.Item != Hidden(),
                 "silent virtual drive without any device masks");
             tracker.HandleEvent(10, h, 0, 0);
-            Assert(Win.SetWindowPos(v, 0, 0, 0, 600, 300, 0x16) && !tracker.Current!.Valid,
+            Assert(Win.SetWindowPos(v, 0, 0, 0, 600, 300, 0x16) && !tracker.Current!.CanRender(out _),
                 "a viewport resize cannot reuse the previous grid as a translation");
             tracker.HandleEvent(0x8003, v, 0, 0);
             Assert(tracker.Current == null && !Win.IsWindowVisible(layers[plain].Handle), "view hide overrides move retention");

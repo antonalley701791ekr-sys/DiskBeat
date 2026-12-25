@@ -1,30 +1,69 @@
-# DiskBeat 1.1.2 · 拖动时让遮罩紧跟资源管理器
+# DiskBeat
 
-[下载本版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.1.2) · [所有版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [MIT](LICENSE)
+让 Windows「此电脑」里的磁盘容量条跟着音乐跳动。DiskBeat 分析扬声器或耳机正在播放的声音，把低音、人声和高频分别映射到不同磁盘上。
 
-## 本版内容
+**它只改变显示，不改变磁盘的实际容量。** 想查看真实剩余空间时，按 `Ctrl + Alt + F9` 即可暂停并恢复原样。
 
-- 将遮罩、实体盘容量条和虚拟盘绑定到资源管理器内容区，由 Windows 一起移动和裁剪，不再用定时器追赶窗口。
-- 用内容区内的相对位置复用图层。丢弃移动前发起的过期布局读取，避免在长距离移动或松手时错误清除遮罩。
-- 已知限制：拖动中会暂时保持上一帧。需要边拖动边播放动画请使用 1.1.3。
+[下载最新版](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [所有版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
 
-## 下载与使用
+## 下载与运行
 
-- 64 位 Windows 选 `win-x64`，32 位系统选 `win-x86`。`portable.zip` 解压后运行 `DiskBeat.exe`。
-- 需要开始菜单快捷方式时选 `.msi` 安装包。两种方式任选其一。
-- 先退出托盘中的旧版，再启动本版。打开「此电脑」的平铺视图并播放音乐。
-- `SHA256SUMS.txt` 列出了上面各包的 SHA-256 校验值。GitHub 自动生成的 Source code 压缩包不是可执行程序。
+| Windows 架构 | 免安装版（解压后运行 `DiskBeat.exe`） | 安装版（当前用户，含开始菜单快捷方式） |
+| --- | --- | --- |
+| x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x64-portable.zip) | [下载 MSI](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x64.msi) |
+| x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x86-portable.zip) | [下载 MSI](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x86.msi) |
 
-**源码说明：** 本标签根据保留的源码和发行文件复原，测试按该版本行为整理，不是原始 Git 提交。x64、x86 免安装版内的 `DiskBeat.dll` 均与复原代码编译的主程序 DLL 逐字节一致。
+上表对应 **v1.1.3**，两种包均自带运行时，任选一种即可。升级前请先在托盘中退出旧版。可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与该版本的 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/SHA256SUMS.txt) 核对下载文件。
+
+1. 启动 DiskBeat，打开文件资源管理器中的「此电脑」，将视图切换到 **平铺**。
+2. 播放一首歌。默认的「音乐频谱」模式会让不同磁盘响应不同频段。
+3. 双击系统托盘里的 DiskBeat 图标打开设置。只有一块磁盘？可以添加几块虚拟磁盘，让它们分别响应鼓点、人声和高音。虚拟磁盘只用于显示，不会挂载新卷。
+
+## 试试这些模式
+
+- **左右声道**：相邻磁盘交替显示左、右声道，适合观察立体声的变化。
+- **波浪**：让鼓点沿盘符顺序传播，可调整方向与延迟。
+- **空间守恒**：让各盘之间的可用空间数字此消彼长，同时保持参与磁盘的可用空间总和不变。
+
+共提供 10 种模式。可以为每块盘单独指定频段，调整灵敏度、低频增益和静音恢复时间，也可以让模式定时轮换。
+
+## 控制与排查
+
+| 默认快捷键 | 操作 |
+| --- | --- |
+| `Ctrl + Alt + F7` | 暂停或继续，可在设置中更换功能键 |
+| `Ctrl + Alt + F8` | 显示或隐藏定位框 |
+| `Ctrl + Alt + F9` | 恢复真实容量显示并暂停 |
+| `Ctrl + Alt + F10` | 完全退出。仅关闭设置窗口会继续在托盘运行 |
+
+- **有声音但没有律动**：确认「此电脑」处于平铺视图，检查设置中的播放设备是否与播放器一致。切换耳机后可以点「重新连接」。
+- **网盘或光驱不见了**：默认会遮住部分非磁盘设备，并将磁盘排到前面。可在设置中关闭这项功能，也可以关闭自动切换平铺视图。
+- **容量条对不齐**：打开「调试与校准」，先用定位框检查位置，再手动校准。调整窗口大小或显示缩放后，等资源管理器完成布局再校准。
+
+## 数据与隐私
+
+DiskBeat 通过 WASAPI 回环分析播放输出，不使用麦克风。音频在内存中处理，不保存录音。设置和校准信息保存在 `%LOCALAPPDATA%\DiskBeat\settings.json`，无需上传；报告问题时请遮挡截图中的盘符名称、个人路径和设备信息。
 
 ## 从源码构建
 
-在 Windows 上安装 .NET 10 SDK 后运行：
+在 Windows 上安装 .NET 10 SDK，在仓库根目录运行：
 
 ```powershell
 dotnet build .\DiskBeat.sln -c Release
 dotnet run --project .\tests\DiskBeat.Tests -c Release --no-build
-dotnet publish .\src\DiskBeat -c Release -p:PublishProfile=WinX64
+dotnet run --project .\src\DiskBeat -c Release --no-build -- --settings
 ```
 
-第三方组件的许可与声明见 [licenses](licenses/)。
+生成单文件免安装程序或 MSI：
+
+```powershell
+dotnet publish .\src\DiskBeat -c Release -p:PublishProfile=WinX64
+dotnet publish .\src\DiskBeat -c Release -p:PublishProfile=WinX86
+.\installer\build.ps1
+```
+
+产物位于 `publish/`。安装包脚本会在首次运行时将 WiX 安装到项目的 `artifacts/.wix/`。`tools/ExplorerInspector` 是本地布局诊断工具，普通用户无需运行。
+
+## 许可
+
+DiskBeat 源码采用 [MIT 许可证](LICENSE)。随发行包提供的 .NET、NAudio 等第三方组件适用各自的[许可与声明](licenses/)。历史版本的改动、已知限制和源码留存情况见 [CHANGELOG.md](CHANGELOG.md)。

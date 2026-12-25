@@ -143,7 +143,7 @@ internal sealed unsafe partial class Layer
         catch (System.ComponentModel.Win32Exception) { }
     }
 
-    public void Draw(DriveTile t, Visual state, Preferences p, bool original = false)
+    public void Draw(DriveTile t, Visual state, Preferences p, bool original = false, bool useScreen = true)
     {
         bool idle = state.Presence <= 0 || (!p.AnimateBar && !p.AnimateText);
         if (!t.Located || t.Selected || (idle && !t.IsVirtual))
@@ -154,11 +154,11 @@ internal sealed unsafe partial class Layer
         // Explorer has no native pixels to restore for a virtual drive. Keep its
         // configured capacity visible without re-rasterizing every idle tick.
         bool showStatic = t.IsVirtual && (idle || original);
-        if (t.IsVirtual && !mask)
+        if (useScreen && t.IsVirtual && !mask)
         {
             SampleVirtual(t);
         }
-        else if (!t.IsVirtual)
+        else if (useScreen && !t.IsVirtual)
         {
             Sample(t);
         }

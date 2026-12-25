@@ -54,10 +54,10 @@ internal sealed class Layers : IDisposable
         last = layout;
     }
 
-    public void Sync(Layout layout, bool hideOtherDevices = false)
+    public void Sync(Layout layout, bool hideOtherDevices = false, bool useScreen = true)
     {
         EnsureLayers(layout, hideOtherDevices ? layout.DeviceMasks.Length : 0);
-        if (masks.Count > 0 && maskColor == null && Environment.TickCount64 >= nextSample)
+        if (useScreen && masks.Count > 0 && maskColor == null && Environment.TickCount64 >= nextSample)
         {
             nextSample = Environment.TickCount64 + 150;
             maskColor = SampleGutter(layout);
@@ -109,7 +109,7 @@ internal sealed class Layers : IDisposable
         }
     }
 
-    public void ShowStatic(Preferences preferences)
+    public void ShowStatic(Preferences preferences, bool useScreen = true)
     {
         if (last == null)
         {
@@ -119,7 +119,7 @@ internal sealed class Layers : IDisposable
         {
             if (t.IsVirtual && last.Viewport.Contains(t.Item))
             {
-                this[t].Draw(t, default, preferences, original: true);
+                this[t].Draw(t, default, preferences, original: true, useScreen: useScreen);
             }
             else
             {

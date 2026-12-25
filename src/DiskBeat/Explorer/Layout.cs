@@ -37,8 +37,21 @@ internal record Layout(nint Window, nint View, Rectangle Bounds, Rectangle Viewp
     }
 
     internal bool Attached => Win.OnDesktop(Window) && Win.IsWindowVisible(View) && Win.GetAncestor(View, 2) == Window;
-    internal bool Valid => Attached && Win.Bounds(Window) == Bounds && Win.Bounds(View) == Viewport
-        && Win.GetDpiForWindow(Window) == Dpi && Win.ScrollPosition(View) == ScrollPosition;
+    // Translation invalidates screen coordinates, not the pixels drawn in each
+    // child. A resize, scroll or DPI change still needs fresh tile geometry.
+    internal bool CanRender(out bool screenAligned)
+    {
+        screenAligned = false;
+        if (!Attached || Win.GetDpiForWindow(Window) != Dpi || Win.ScrollPosition(View) != ScrollPosition)
+        {
+            return false;
+        }
+        var viewport = Win.Bounds(View);
+        screenAligned = viewport == Viewport && Win.Bounds(Window) == Bounds;
+        return viewport.Size == Viewport.Size;
+    }
+
+    internal bool Valid => CanRender(out bool screenAligned) && screenAligned;
 }
 
 internal sealed class DriveCache
