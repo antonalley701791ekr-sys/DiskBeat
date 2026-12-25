@@ -4,7 +4,9 @@
 !/.gitattributes
 !/.gitignore
 !/README.md
+!/README.en.md
 !/CHANGELOG.md
+!/CHANGELOG.en.md
 !/LICENSE
 !/Directory.Build.props
 !/DiskBeat.sln

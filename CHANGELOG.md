@@ -1,5 +1,7 @@
 # DiskBeat 更新记录
 
+🌐 **简体中文** | [English](CHANGELOG.en.md) · [返回项目首页](README.md)
+
 点击版本号下载对应的发行文件与校验值。`1.1.1-updated` 是单独保留的修订构建，程序内部版本号仍为 `1.1.1`。
 
 ## [1.1.3](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.1.3) · 拖动窗口时继续律动

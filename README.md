@@ -1,10 +1,26 @@
 # DiskBeat
 
+🌐 **简体中文** | [English](README.en.md)
+
 让 Windows「此电脑」里的磁盘容量条跟着音乐跳动。DiskBeat 分析扬声器或耳机正在播放的声音，把低音、人声和高频分别映射到不同磁盘上。
 
 **它只改变显示，不改变磁盘的实际容量。** 想查看真实剩余空间时，按 `Ctrl + Alt + F9` 即可暂停并恢复原样。
 
 [下载最新版](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [所有版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
+
+## 系统要求
+
+DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.1.3** 的兼容性说明：
+
+| 系统版本 | 下载哪个包 | 验证情况 |
+| --- | --- | --- |
+| Windows 10 22H2（64 位，内部版本 19045） | `win-x64` | 在此系统上，64 位和 32 位进程均通过了全部 11,649 项自动化检查。 |
+| Windows 10 22H2（32 位） | `win-x86` | 提供 32 位构建，尚未在 32 位 Windows 上单独实测。 |
+| Windows 11（x64，如 24H2、25H2） | `win-x64` | .NET 10 支持这些系统版本，尚未在这些版本上验证资源管理器中的显示效果。 |
+
+不确定系统版本？打开 **设置 → 系统 → 关于**，查看「系统类型」和「Windows 规格」中的版本号。
+
+不提供原生 ARM64 版本。更早的 Windows 10 版本未经验证，Windows 7、8、8.1、macOS 和 Linux 不受支持。可参阅微软的 [.NET 10 系统支持列表](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md)；运行时支持不代表 DiskBeat 已在该系统上实测。
 
 ## 下载与运行
 
