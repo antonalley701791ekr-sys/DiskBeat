@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>DiskBeat</AssemblyName>
+    <Product>DiskBeat</Product>
+    <ApplicationIcon>Resources\DiskBeat.ico</ApplicationIcon>
+    <Version>1.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Resources\DiskBeat.ico" />
+    <Resource Include="Resources\Mark.png" />
+    <EmbeddedResource Update="Resources\Strings.resx" StronglyTypedLanguage="C#"
+                      StronglyTypedClassName="Strings" StronglyTypedNamespace="DiskBeat"
+                      StronglyTypedManifestPrefix="DiskBeat.Resources" />
+    <InternalsVisibleTo Include="ExplorerInspector" />
+    <InternalsVisibleTo Include="DiskBeat.Tests" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="NAudio.Wasapi" Version="2.3.0" />
+  </ItemGroup>
+</Project>

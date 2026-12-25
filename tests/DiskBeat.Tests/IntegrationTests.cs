@@ -1,0 +1,136 @@
+using System.Drawing;
+using System.IO;
+using System.Threading;
+using DiskBeat;
+using DiskBeat.Explorer;
+using NAudio.Wave;
+internal static partial class Program
+{
+    static partial void MoreTests()
+    {
+        PreferenceTests();
+        VirtualTileTests();
+        var layout = TestLayout(1);
+        var tile = layout.Tiles[0];
+        var c = Calibration.From(tile);
+        Assert(c.Valid && c.Apply(tile, "manual").Bar == tile.Bar, "relative calibration");
+        foreach (int dpi in new[] { 96, 120, 144, 168, 192, 240 })
+        {
+            var scaled = tile with
+            {
+                Item = new Rectangle(-1920, -900, 250 * dpi / 96, 56 * dpi / 96)
+            };
+            var actual = c.Apply(scaled, "manual");
+            Assert(actual.Located && Math.Abs(actual.Bar.Width - 169 * dpi / 96d) < 2, "negative screen and dpi");
+        }
+        using (var bmp = new Bitmap(tile.Item.Width, tile.Item.Height))
+        {
+            var unknown = tile with
+            {
+                Bar = default,
+                Text = default
+            };
+            using (var g = Graphics.FromImage(bmp))
+            {
+                g.Clear(Color.White);
+                Assert(!TileResolver.Find(unknown, bmp).Located, "blank not a drive bar");
+                g.FillRectangle(Brushes.Silver, tile.Bar);
+                g.FillRectangle(Brushes.SkyBlue, 78, 22, 167, 12);
+                g.DrawString("123 GB free of 555 GB", SystemFonts.DefaultFont, Brushes.Gray, 78, 36);
+            }
+            Assert(TileResolver.Find(unknown, bmp).Bar == tile.Bar, "rectangular edge fallback");
+            Assert(TileResolver.Find(unknown, bmp, tile).Method == "相对", "sibling fallback");
+        }
+        string path = Path.Combine(Path.GetTempPath(), "DiskBeat-tests-" + Guid.NewGuid() + ".json");
+        using (var store = new SettingsStore(path))
+        {
+            try
+            {
+                File.WriteAllText(path, """{"Mode":"Stereo"}""");
+                var legacy = store.Load();
+                Assert(legacy.Mode == Mode.Stereo && !legacy.Proximity && legacy.AnimateInBackground && legacy.HideOtherDevices && legacy.AutoTiles
+                    && legacy.Language == UiLanguage.System, "missing keys get new defaults without losing other settings");
+                File.WriteAllText(path, "{invalid");
+                Assert(store.Load().Mode == Mode.Spectrum && store.Error != null, "corrupt config");
+                var pref = new Preferences { Mode = Mode.Conservation, RedAt = 80, BlueAt = 10, Blue = "bad", Silence = -7 };
+                pref.Proximity = true;
+                pref.Language = UiLanguage.English;
+                pref.AnimateInBackground = false;
+                pref.HideOtherDevices = false;
+                pref.AutoTiles = false;
+                pref.Calibrations["A:"] = c;
+                pref.Drive("A:").Role = Role.Drop;
+                pref.Validate();
+                store.Schedule(pref);
+                store.Flush();
+                var read = store.Load();
+                Assert(read.Mode == Mode.Conservation && read.Calibrations["A:"] == c && read.Drive("A:").Role == Role.Drop, "roundtrip");
+                Assert(read.Proximity && read.Language == UiLanguage.English && !read.AnimateInBackground && !read.HideOtherDevices && !read.AutoTiles,
+                    "explicit choices survive restart");
+                Assert(read.RedAt < read.BlueAt && read.Silence >= 250 && read.Blue == "#26A0DA", "safety bounds");
+            }
+            finally
+            {
+                File.Delete(path);
+                foreach (var backup in Directory.GetFiles(Path.GetDirectoryName(path)!, Path.GetFileName(path) + ".invalid-*"))
+                {
+                    File.Delete(backup);
+                }
+            }
+        }
+        var ring = new SampleRing(WaveFormat.CreateIeeeFloatWaveFormat(48000, 2));
+        var left = new float[ring.Size];
+        var right = new float[ring.Size];
+        ring.Push([.. BitConverter.GetBytes(.25f), .. BitConverter.GetBytes(-.5f)], 250);
+        ring.Take(left, right);
+        Assert(left[^1] == .25 && right[^1] == -.5, "float stereo");
+        ring.Push([.. BitConverter.GetBytes(float.NaN), .. BitConverter.GetBytes(float.PositiveInfinity)], 640);
+        ring.Take(left, right);
+        Assert(left.All(v => v == 0) && right.All(v => v == 0), "reset after no callbacks and reject NaN");
+        var signal = new SignalTest();
+        signal.Start();
+        var frame = new AudioFrame();
+        signal.Read(frame, Environment.TickCount64);
+        Assert(frame.Band(20, 120) > frame.Band(120, 500), "built-in diagnostic");
+        foreach (int n in new[] { 1, 2, 3, 4, 5, 9, 26 })
+        {
+            double prev = 20;
+            for (int i = 0; i < n; i++)
+            {
+                var b = Band.Auto(i, n);
+                Assert(Math.Abs(b.Low - prev) < .01 && b.High > b.Low, "contiguous");
+                prev = b.High;
+            }
+            Assert(Math.Abs(prev - 16000) < .01, "full spectrum");
+        }
+    }
+    static int Reconnect()
+    {
+        var outputs = Loopback.Outputs();
+        Console.WriteLine($"Detected {outputs.Count - 1} render endpoint(s)");
+        using var loop = new Loopback { Active = true };
+        bool Ready() => loop.Status.Contains(" Hz");
+        bool Wait(Func<bool> condition) => SpinWait.SpinUntil(condition, 5500);
+        Assert(Wait(Ready), "default endpoint");
+        var initial = loop.Status;
+        loop.Options = new("nonexistent-DiskBeat-test", new(-65, 1));
+        loop.Restart();
+        Assert(Wait(() => loop.Status.StartsWith(Strings.WaitingForOutput)), "missing endpoint");
+        Console.WriteLine("Unavailable device handled");
+        loop.Options = new("", new(-65, 1));
+        loop.Restart();
+        Assert(Wait(Ready), "default recovery");
+        Console.WriteLine("Default recovery: " + loop.Status);
+        foreach (var device in outputs.Skip(1).Where(x => !initial.Contains(x.Name)).Take(1))
+        {
+            loop.Options = new(device.Id, new(-65, 1));
+            loop.Restart();
+            Assert(Wait(() => Ready() && loop.Status.Contains(device.Name)), "second endpoint");
+            Console.WriteLine("Second endpoint: " + loop.Status);
+            loop.Options = new("", new(-65, 1));
+            loop.Restart();
+            Assert(Wait(() => loop.Status == initial), "return to default");
+        }
+        return 0;
+    }
+}
