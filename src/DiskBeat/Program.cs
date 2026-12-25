@@ -350,6 +350,7 @@ internal sealed class Program : IDisposable
             // foreground app covers it, and retaining it removes the blank
             // frame before the same Explorer view becomes active again.
             bool retainForFocus = ready && !Prefs.AnimateInBackground && (!foregroundView || tracker.FocusChanging);
+            bool retainForMove = l is { Tiles.Length: > 0 } && tracker.Moving;
             audio.Active = (canAnimate || settings != null) && !signal.Running;
             if (signal.Running)
             {
@@ -363,8 +364,8 @@ internal sealed class Program : IDisposable
             bool paint = canAnimate && (Debug || (frame.Presence(now, Prefs.Silence) > 0 && (Prefs.AnimateText || Prefs.AnimateBar)));
             bool mask = showTiles && Prefs.HideOtherDevices && l!.DeviceMasks.Length > 0;
             bool showVirtual = showTiles && !paint && Array.Exists(l!.Tiles, t => t.IsVirtual);
-            clock.Rate = paint ? (Debug || Prefs.LowPower ? 30 : 60) : signal.Running ? 30 : 0;
-            if (paint || mask || showVirtual)
+            clock.Rate = tracker.Moving ? 60 : paint ? (Debug || Prefs.LowPower ? 30 : 60) : signal.Running ? 30 : 0;
+            if (!retainForMove && (paint || mask || showVirtual))
             {
                 layers.Sync(l!, mask);
                 if (paint)
@@ -378,7 +379,7 @@ internal sealed class Program : IDisposable
                 }
                 clearAt = now + 5000;
             }
-            else if (!retainForFocus)
+            else if (!retainForFocus && !retainForMove)
             {
                 layers.Hide();
                 if (clearAt > 0 && now > clearAt)

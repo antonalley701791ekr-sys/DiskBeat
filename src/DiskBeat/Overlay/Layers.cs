@@ -92,6 +92,28 @@ internal sealed class Layers : IDisposable
     }
 
     public Layer this[DriveTile t] => windows[t.Letter];
+    // Owned popup windows do not follow an Explorer move automatically. Keep
+    // the already-rendered band over the native bars until the new layout is read.
+    public void Translate(int dx, int dy)
+    {
+        if (dx == 0 && dy == 0)
+        {
+            return;
+        }
+
+        const uint moveNoActivate = 0x215; // NOSIZE | NOZORDER | NOACTIVATE | NOOWNERZORDER
+        foreach (var layer in windows.Values.Concat(masks).Distinct())
+        {
+            if (!Win.IsWindowVisible(layer.Handle))
+            {
+                continue;
+            }
+
+            var bounds = Win.Bounds(layer.Handle);
+            Win.SetWindowPos(layer.Handle, 0, bounds.X + dx, bounds.Y + dy, 0, 0, moveNoActivate);
+        }
+    }
+
     public void Restack()
     {
         if (last == null)

@@ -13,9 +13,11 @@ internal sealed class Tracker : IDisposable
     public Preferences Preferences { get; set; }
     long nextScan, lastRead, focusGraceUntil;
     int generation;
-    bool scanning, disposed, moving, background;
+    bool scanning, disposed, moving, movePending, background;
     long moveAt;
-    public bool Blocked => moving || Win.InMenu(target);
+    Rectangle moveBounds;
+    public bool Moving => moving || movePending;
+    public bool Blocked => Moving || Win.InMenu(target);
     nint target;
     Layout? physical;
     public Layout? Current { get; private set; }
@@ -79,8 +81,29 @@ internal sealed class Tracker : IDisposable
 
         if (id is 10 or 11)
         {
-            moving = id == 10;
-            moveAt = Environment.TickCount64;
+            long now = Environment.TickCount64;
+            if (id == 10)
+            {
+                moving = true;
+                movePending = true;
+                moveAt = now;
+                moveBounds = Win.Bounds(target);
+                if (moveBounds.IsEmpty && Current != null)
+                {
+                    moveBounds = Current.Bounds;
+                }
+            }
+            else
+            {
+                moving = false;
+                movePending = true;
+                moveAt = now;
+                nextScan = now + 90;
+            }
+            // Owned popups do not move with their owner. Poll translates the
+            // already-rendered band while the shell is being dragged, then the
+            // next valid layout replaces it after the move ends.
+            return;
         }
         // Selection, state, child and Z-order notifications also fire on focus
         // changes. Re-read them in place; only discard truly unsafe geometry.
@@ -106,6 +129,8 @@ internal sealed class Tracker : IDisposable
         generation++;
         physical = Current = null;
         focusGraceUntil = 0;
+        moving = movePending = false;
+        moveBounds = Rectangle.Empty;
         layers.Hide();
         nextScan = Environment.TickCount64 + wait;
     }
@@ -133,6 +158,8 @@ internal sealed class Tracker : IDisposable
             target = layout.Window;
             focusGraceUntil = 0;
         }
+        moving = movePending = false;
+        moveBounds = layout.Bounds;
         physical = TileResolver.Resolve(layout, Preferences, layers.HideRealDrives, physical);
         RefreshVirtualDrives();
         nextScan = lastRead + 900;
@@ -154,7 +181,7 @@ internal sealed class Tracker : IDisposable
             Invalidate();
         }
         nint foreground = Win.GetForegroundWindow();
-        if (Current != null && !Current.Valid)
+        if (Current != null && !Current.Valid && !movePending)
         {
             Invalidate(65);
         }
@@ -173,9 +200,27 @@ internal sealed class Tracker : IDisposable
             Invalidate(65);
         }
 
+        if (moving || movePending)
+        {
+            var bounds = Win.Bounds(target);
+            if (!bounds.IsEmpty && !moveBounds.IsEmpty && bounds != moveBounds)
+            {
+                layers.Translate(bounds.X - moveBounds.X, bounds.Y - moveBounds.Y);
+                moveBounds = bounds;
+            }
+        }
         if (moving && now - moveAt > 2500 && Win.GetAsyncKeyState(1) >= 0)
         {
             moving = false;
+            movePending = true;
+            moveAt = now;
+            nextScan = now + 90;
+        }
+        if (!moving && movePending && now - moveAt > 2500)
+        {
+            movePending = false;
+            Invalidate(65);
+            return;
         }
 
         if (disposed || scanning || moving || now < nextScan)

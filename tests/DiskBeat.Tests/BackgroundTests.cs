@@ -99,6 +99,17 @@ internal static partial class Program
             layers.ShowStatic(p);
             var plain = tracker.Current!.Tiles.Single(t => t.IsVirtual);
             Assert(Win.IsWindowVisible(layers[plain].Handle) && plain.Item != hidden, "silent virtual drive without any device masks");
+            var beforeMove = Win.Bounds(layers[plain].Handle);
+            tracker.HandleEvent(10, h, 0, 0);
+            Assert(tracker.Current != null && tracker.Moving && Win.IsWindowVisible(layers[plain].Handle),
+                "moving the view keeps the overlay over native bars");
+            layers.Translate(9, 13);
+            var afterTranslate = Win.Bounds(layers[plain].Handle);
+            Assert(afterTranslate.X - beforeMove.X == 9 && afterTranslate.Y - beforeMove.Y == 13,
+                "moving translates the entire overlay band");
+            tracker.HandleEvent(11, h, 0, 0);
+            Assert(tracker.Current != null && tracker.Moving && Win.IsWindowVisible(layers[plain].Handle),
+                "move end keeps the band until the new layout is ready");
         }
         finally { shell.DestroyHandle(); }
     }
