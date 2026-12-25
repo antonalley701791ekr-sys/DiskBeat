@@ -17,17 +17,18 @@ internal sealed class Layers : IDisposable
         }
 
         if (last?.Window != layout.Window || last.View != layout.View || last.Dpi != layout.Dpi ||
-            count != masks.Count || (count > 0 && !layout.DeviceMasks.AsSpan().SequenceEqual(last.DeviceMasks)))
+            count != masks.Count || (count > 0 &&
+                !layout.DeviceMasks.Select(layout.InView).SequenceEqual(last.DeviceMasks.Select(last.InView))))
         {
             Dispose();
             for (int i = 0; i < count; i++)
             {
-                var rect = layout.DeviceMasks[i];
-                masks.Add(new(rect.Size, layout.Dpi, layout.Window, rect.Location));
+                masks.Add(new(layout, layout.DeviceMasks[i], mask: true));
             }
         }
         if (last == null || last.Tiles.Length != layout.Tiles.Length ||
-            layout.Tiles.Where((tile, i) => tile.Letter != last.Tiles[i].Letter || tile.Item != last.Tiles[i].Item).Any())
+            layout.Tiles.Where((tile, i) => tile.Letter != last.Tiles[i].Letter ||
+                layout.InView(tile.Item) != last.InView(last.Tiles[i].Item)).Any())
         {
             // A change in virtual count or drive membership must never tear down
             // unchanged device masks, even when a virtual drive vacates its slot.
@@ -40,7 +41,7 @@ internal sealed class Layers : IDisposable
             {
                 // A virtual disk and the mask below it share one opaque window.
                 int slot = t.IsVirtual && count > 0 ? Array.IndexOf(layout.DeviceMasks, t.Item) : -1;
-                windows[t.Letter] = slot >= 0 ? masks[slot] : new(t.Item.Size, layout.Dpi, layout.Window);
+                windows[t.Letter] = slot >= 0 ? masks[slot] : new(layout, t.Item);
             }
             if (last != null)
             {
@@ -92,63 +93,6 @@ internal sealed class Layers : IDisposable
     }
 
     public Layer this[DriveTile t] => windows[t.Letter];
-    // Owned popup windows do not follow an Explorer move automatically. Keep
-    // the already-rendered band over the native bars until the new layout is read.
-    public void Translate(int dx, int dy)
-    {
-        if (dx == 0 && dy == 0)
-        {
-            return;
-        }
-
-        const uint moveNoActivate = 0x215; // NOSIZE | NOZORDER | NOACTIVATE | NOOWNERZORDER
-        foreach (var layer in windows.Values.Concat(masks).Distinct())
-        {
-            if (!Win.IsWindowVisible(layer.Handle))
-            {
-                continue;
-            }
-
-            var bounds = Win.Bounds(layer.Handle);
-            Win.SetWindowPos(layer.Handle, 0, bounds.X + dx, bounds.Y + dy, 0, 0, moveNoActivate);
-        }
-    }
-
-    public void Restack()
-    {
-        if (last == null)
-        {
-            return;
-        }
-        // An activated app can be inserted between Explorer and its popups.
-        // Lower all affected surfaces together, never one visible tile at a time.
-        nint owner = last.Window;
-        var pending = masks.Concat(windows.Values).Select(l => l.Handle)
-            .Where(h => Win.IsWindowVisible(h) && Win.Owner(h) == owner).ToHashSet();
-        nint above = Win.WindowAbove(owner);
-        while (pending.Count > 0 && above != 0 && (pending.Remove(above) || !Win.IsWindowVisible(above)))
-        {
-            above = Win.WindowAbove(above);
-        }
-        if (pending.Count == 0 || above == 0)
-        {
-            return;
-        }
-        const uint orderOnly = 0x213; // NOOWNERZORDER | NOACTIVATE | NOMOVE | NOSIZE
-        nint batch = Win.BeginDeferWindowPos(pending.Count);
-        foreach (nint handle in pending)
-        {
-            if (batch == 0)
-            {
-                return; // The periodic order check will retry without blanking any tile.
-            }
-            batch = Win.DeferWindowPos(batch, handle, above, 0, 0, 0, 0, orderOnly);
-        }
-        if (batch != 0)
-        {
-            Win.EndDeferWindowPos(batch);
-        }
-    }
 
     public void HideRealDrives()
     {

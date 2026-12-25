@@ -30,8 +30,15 @@ internal record Layout(nint Window, nint View, Rectangle Bounds, Rectangle Viewp
     internal Rectangle[] DeviceMasks { get; init; } = [];
     internal Rectangle? DriveArea { get; init; }
     internal HashSet<char> AssignedLetters { get; init; } = [];
-    internal bool Valid => Win.OnDesktop(Window) && Win.IsWindowVisible(View)
-        && Win.GetAncestor(View, 2) == Window && Win.Bounds(Window) == Bounds && Win.Bounds(View) == Viewport && Win.GetDpiForWindow(Window) == Dpi && Win.ScrollPosition(View) == ScrollPosition;
+    internal Rectangle InView(Rectangle rect)
+    {
+        rect.Offset(-Viewport.X, -Viewport.Y);
+        return rect;
+    }
+
+    internal bool Attached => Win.OnDesktop(Window) && Win.IsWindowVisible(View) && Win.GetAncestor(View, 2) == Window;
+    internal bool Valid => Attached && Win.Bounds(Window) == Bounds && Win.Bounds(View) == Viewport
+        && Win.GetDpiForWindow(Window) == Dpi && Win.ScrollPosition(View) == ScrollPosition;
 }
 
 internal sealed class DriveCache

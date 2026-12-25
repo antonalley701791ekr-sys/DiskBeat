@@ -10,36 +10,39 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
     readonly nint dc, bitmap, bits, font, originalBmp, originalFont, explorer;
     readonly int width, height;
     readonly int dpi;
-    readonly Point? maskPosition;
+    readonly bool mask;
     bool visible, blank;
     DriveTile? idleTile;
-    long nextOrderCheck;
-    public Layer(Size size, int dpi, nint explorer, Point? maskPosition = null)
+    public Layer(Layout layout, Rectangle item, bool mask = false)
     {
-        this.explorer = explorer;
-        this.maskPosition = maskPosition;
-        this.dpi = dpi;
-        width = size.Width;
-        height = size.Height;
+        explorer = layout.Window;
+        this.mask = mask;
+        dpi = layout.Dpi;
+        width = item.Width;
+        height = item.Height;
         if (width is < 10 or > 4096 || height is < 10 or > 2048)
         {
             throw new ArgumentException("Unexpected tile size");
         }
 
-        CreateHandle(new CreateParams
+        // A popup lags behind a drag even at 60 Hz. A child is moved and clipped
+        // by Windows in the same operation as the Explorer content view.
+        if (layout.View != 0) // Bitmap-only rendering needs no HWND.
         {
-            Caption = "DiskBeat.Overlay",
-            // For WS_POPUP, Parent is the owner, not a child-window parent.
-            // Windows raises these surfaces together with Explorer, before
-            // EVENT_SYSTEM_FOREGROUND can be delivered to our dispatcher.
-            Parent = explorer,
-            Style = unchecked((int)0x80000000),
-            // Never pass a click on a virtual disk to a hidden device underneath.
-            // Real capacity overlays keep WS_EX_TRANSPARENT.
-            ExStyle = 0x08000000 | 0x80000 | 0x80 | (maskPosition.HasValue ? 0 : 0x20),
-            Width = width,
-            Height = height
-        });
+            var local = layout.InView(item);
+            CreateHandle(new CreateParams
+            {
+                Caption = "DiskBeat.Overlay",
+                Parent = layout.View,
+                Style = 0x40000000, // WS_CHILD
+                // NOACTIVATE | LAYERED | NOPARENTNOTIFY. Only masks eat clicks.
+                ExStyle = 0x08000000 | 0x80000 | 0x04 | (mask ? 0 : 0x20),
+                X = local.X,
+                Y = local.Y,
+                Width = width,
+                Height = height
+            });
+        }
         dc = Win.CreateCompatibleDC(0);
         var info = new Win.BitmapInfo { Size = 40, Width = width, Height = -height, Planes = 1, BitCount = 32 };
         bitmap = Win.CreateDIBSection(dc, ref info, 0, out bits, 0, 0);
@@ -57,20 +60,14 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
     }
     protected override void WndProc(ref Message msg)
     {
-        // Do not let an owner restore resurrect surfaces cleared while minimized
-        // (e.g. Pause or navigation). The next validated layout will show them.
-        if (msg.Msg == 0x18 && msg.LParam == 3 && !visible) // WM_SHOWWINDOW / SW_PARENTOPENING
-        {
-            return;
-        }
-        if (msg.Msg == 0x84 && !maskPosition.HasValue)
+        if (msg.Msg == 0x84 && !mask)
         {
             msg.Result = -1;
             return;
         } // HTTRANSPARENT
         if (msg.Msg == 0x21)
         {
-            msg.Result = maskPosition.HasValue ? 4 : 3;
+            msg.Result = mask ? 4 : 3;
             return;
         }  // MA_NOACTIVATEANDEAT for masks, MA_NOACTIVATE otherwise
         base.WndProc(ref msg);
@@ -128,7 +125,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
         idleTile = null;
         blank = false;
         virtualChrome = null;
-        Pixels.Fill(maskPosition.HasValue ? background : 0);
+        Pixels.Fill(mask ? background : 0);
         int n = Math.Max(1, (int)Math.Round(dpi / 96.0));
         Outline(new(0, 0, width, height), n, 0xffee48bd);
         if (t.Located)
@@ -142,7 +139,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
         Fill(bg.X, bg.Y, bg.Width, bg.Height, 0xff13243a);
         Write(label, n + 2, n, 0xffffffff);
         Opaque(bg);
-        Present(t.Item.Location);
+        Present();
     }
 
     static Rectangle Local(DriveTile t, Rectangle r)
@@ -159,16 +156,12 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
             blank = false;
             Restore();
         }
-        else
-        {
-            CheckOrder();
-        }
     }
 
     public void Restore()
     {
         idleTile = null;
-        if (maskPosition is not Point position)
+        if (!mask)
         {
             Hide();
         }
@@ -177,11 +170,11 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
             virtualChrome = null;
             Pixels.Fill(background);
             blank = true;
-            Present(position);
+            Present();
         }
     }
 
-    void Present(Point pos)
+    void Present()
     {
         var sz = new Size(width, height);
         var origin = new Point();
@@ -190,65 +183,17 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
             Alpha = 255,
             Format = 1
         };
-        if (!Win.UpdateLayeredWindow(Handle, 0, ref pos, ref sz, dc, ref origin, 0, ref blend, 2))
+        // A null destination preserves the child position, including when a
+        // drag starts between the layout read and this bitmap update.
+        if (Handle == 0 || !Win.UpdateLayeredWindow(Handle, 0, 0, ref sz, dc, ref origin, 0, ref blend, 2))
         {
             Hide();
             return;
         }
-        CheckOrder();
-    }
-
-    void CheckOrder()
-    {
-        long now = Environment.TickCount64;
-        if (!visible || now >= nextOrderCheck)
+        if (!visible)
         {
-            nextOrderCheck = now + 120;
-            EnsureAboveExplorer();
-        }
-    }
-
-    void EnsureAboveExplorer()
-    {
-        if (explorer == 0 || Win.Owner(Handle) != explorer)
-        {
-            Hide();
-            return;
-        }
-        // These windows form one contiguous band immediately above Explorer. A
-        // foreground app must stay above the entire band, even if Explorer lost focus.
-        nint above = Win.WindowAbove(explorer);
-        if (visible)
-        {
-            nint h = above;
-            for (int i = 0; h != 0 && i < 52; i++, h = Win.WindowAbove(h))
-            {
-                if (h == Handle)
-                {
-                    return;
-                }
-                if (Win.IsWindowVisible(h) && (FromHandle(h) is not Layer peer || peer.explorer != explorer))
-                {
-                    break;
-                }
-            }
-        }
-
-        const uint showNoActivate = 0x253; // NOOWNERZORDER | SHOWWINDOW | NOACTIVATE | NOSIZE | NOMOVE
-        const uint noZOrder = 0x04;
-        if (Win.SetWindowPos(Handle, above, 0, 0, 0, 0, showNoActivate | (above == Handle ? noZOrder : 0)))
-        {
-            visible = true;
-        }
-        else if (visible && Win.OnDesktop(explorer))
-        {
-            // The adjacent window might have closed during a focus change.
-            // Keep the owned surface intact and retry with a fresh neighbor.
-            nextOrderCheck = 0;
-        }
-        else
-        {
-            Hide();
+            const uint showNoActivate = 0x53; // SHOWWINDOW | NOACTIVATE | NOSIZE | NOMOVE
+            visible = Win.SetWindowPos(Handle, 0, 0, 0, 0, 0, showNoActivate);
         }
     }
 

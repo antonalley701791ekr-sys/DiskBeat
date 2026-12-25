@@ -101,7 +101,7 @@ internal static partial class Program
             && first.Bar == new Rectangle(116, 118, 252, 22) && first.Text == new Rectangle(115, 141, 254, 26), "copy Explorer geometry");
 
         // Exercise the actual 32-bit layered-window bitmap without showing it or sampling the desktop.
-        using var layer = new Layer(first.Item.Size, layout.Dpi, 0);
+        using var layer = new Layer(layout, first.Item);
         uint[] Region(uint[] frame, Rectangle r) => Enumerable.Range(r.Top - first.Item.Top, r.Height)
             .SelectMany(y => frame.AsSpan(y * first.Item.Width + r.Left - first.Item.Left, r.Width).ToArray()).ToArray();
         var a = layer.Compose(first, new(100L << 30, 0), p).ToArray();

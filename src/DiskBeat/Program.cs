@@ -346,11 +346,11 @@ internal sealed class Program : IDisposable
             bool showTiles = ready && !Paused && !Calibrating;
             bool foregroundView = ready && l != null && l.Window == Win.GetForegroundWindow();
             bool canAnimate = showTiles && !tracker.Blocked && (Prefs.AnimateInBackground || foregroundView);
-            // A focus loss is not a reason to tear down the owned band. The
-            // foreground app covers it, and retaining it removes the blank
-            // frame before the same Explorer view becomes active again.
+            // A foreground app naturally covers the child layers. Keep the last
+            // frame until the view is active again or the tracker invalidates it.
             bool retainForFocus = ready && !Prefs.AnimateInBackground && (!foregroundView || tracker.FocusChanging);
-            bool retainForMove = l is { Tiles.Length: > 0 } && tracker.Moving;
+            // Keep the last frame attached until Explorer finishes moving and the view is rescanned.
+            bool retainForReflow = l is { Tiles.Length: > 0 } && !Paused && !Calibrating && (tracker.Moving || !ready);
             audio.Active = (canAnimate || settings != null) && !signal.Running;
             if (signal.Running)
             {
@@ -364,8 +364,8 @@ internal sealed class Program : IDisposable
             bool paint = canAnimate && (Debug || (frame.Presence(now, Prefs.Silence) > 0 && (Prefs.AnimateText || Prefs.AnimateBar)));
             bool mask = showTiles && Prefs.HideOtherDevices && l!.DeviceMasks.Length > 0;
             bool showVirtual = showTiles && !paint && Array.Exists(l!.Tiles, t => t.IsVirtual);
-            clock.Rate = tracker.Moving ? 60 : paint ? (Debug || Prefs.LowPower ? 30 : 60) : signal.Running ? 30 : 0;
-            if (!retainForMove && (paint || mask || showVirtual))
+            clock.Rate = paint ? (Debug || Prefs.LowPower ? 30 : 60) : signal.Running ? 30 : 0;
+            if (!retainForReflow && (paint || mask || showVirtual))
             {
                 layers.Sync(l!, mask);
                 if (paint)
@@ -379,7 +379,7 @@ internal sealed class Program : IDisposable
                 }
                 clearAt = now + 5000;
             }
-            else if (!retainForFocus && !retainForMove)
+            else if (!retainForFocus && !retainForReflow)
             {
                 layers.Hide();
                 if (clearAt > 0 && now > clearAt)

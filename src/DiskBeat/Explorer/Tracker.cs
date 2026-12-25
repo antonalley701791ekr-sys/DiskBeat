@@ -13,11 +13,14 @@ internal sealed class Tracker : IDisposable
     public Preferences Preferences { get; set; }
     long nextScan, lastRead, focusGraceUntil;
     int generation;
-    bool scanning, disposed, moving, movePending, background;
+    bool scanning, disposed, background;
+    enum MovePhase { None, Dragging, Settling }
+    MovePhase move;
     long moveAt;
-    Rectangle moveBounds;
-    public bool Moving => moving || movePending;
-    public bool Blocked => Moving || Win.InMenu(target);
+    Point lastOrigin;
+    bool AllowBackground => Preferences.AnimateInBackground || Preferences.HideOtherDevices || Preferences.VirtualDriveCount > 0;
+    public bool Moving => move != MovePhase.None;
+    public bool Blocked => Moving || Win.InMenuOrMove(target);
     nint target;
     Layout? physical;
     public Layout? Current { get; private set; }
@@ -26,6 +29,7 @@ internal sealed class Tracker : IDisposable
     {
         Preferences = preferences;
         this.layers = layers;
+        background = AllowBackground;
         onEvent = (_, id, h, obj, child, _, _) => HandleEvent(id, h, obj, child);
         hooks = [Hook(3, 3), Hook(4, 7), Hook(10, 11), Hook(0x8001, 0x8004), Hook(0x8006, 0x800c), Hook(0x8015, 0x8015)];
     }
@@ -33,6 +37,44 @@ internal sealed class Tracker : IDisposable
     // notifications, but not our own foreground changes.
     nint Hook(uint a, uint b) => Win.SetWinEventHook(a, b, 0, onEvent, 0, 0, a == 3 ? 0u : 2u);
     bool SameView => Current != null && Current.Valid && Win.Title(target) == Current.Title;
+
+    void SetMove(MovePhase phase, Point origin)
+    {
+        // A UIA scan that started before the move may complete with stale or
+        // mixed screen coordinates. Do not let it replace the live children.
+        generation++;
+        move = phase;
+        lastOrigin = origin;
+        moveAt = Environment.TickCount64;
+        nextScan = moveAt + 90;
+    }
+
+    bool SameContent => Current is { } layout && layout.Attached && Win.Title(target) == layout.Title
+        && Win.ScrollPosition(layout.View) == layout.ScrollPosition;
+
+    bool RetainMovedView()
+    {
+        if (Current is not { } layout || !SameContent)
+        {
+            return false;
+        }
+        if (move != MovePhase.Dragging)
+        {
+            // Some moves deliver only LOCATIONCHANGE. Debounce from the last
+            // position, not the first, so a long sequence cannot time out or
+            // accept a screen-coordinate scan taken halfway through a move.
+            var bounds = Win.Bounds(target);
+            if (!Moving && (bounds.Location == layout.Bounds.Location || bounds.Size != layout.Bounds.Size))
+            {
+                return false;
+            }
+            if (!Moving || bounds.Location != lastOrigin)
+            {
+                SetMove(MovePhase.Settling, bounds.Location);
+            }
+        }
+        return true;
+    }
 
     internal void HandleEvent(uint id, nint h, int obj, int child)
     {
@@ -43,20 +85,8 @@ internal sealed class Tracker : IDisposable
 
         if (id == 3)
         {
-            if (h != target && Win.IsExplorer(h))
+            if (SameView)
             {
-                // Keep the previous, already validated layout visible while a
-                // different Explorer window is being discovered. ApplyLayout
-                // will atomically replace it once the new view is ready.
-                nextScan = 0;
-            }
-            else if (SameView)
-            {
-                // Losing focus is not a layout change. The owned surfaces stay
-                // in the Explorer band and the foreground app covers them;
-                // hiding them here causes a visible blank gap on the way back.
-                // Only repair the band order, never tear down a good layout.
-                layers.Restack();
                 focusGraceUntil = Environment.TickCount64 + 350;
             }
             if (Win.IsExplorer(h))
@@ -79,41 +109,16 @@ internal sealed class Tracker : IDisposable
             return;
         }
 
-        if (id is 10 or 11)
+        if (id is 10 or 11 && Current != null)
         {
-            long now = Environment.TickCount64;
-            if (id == 10)
-            {
-                moving = true;
-                movePending = true;
-                moveAt = now;
-                moveBounds = Win.Bounds(target);
-                if (moveBounds.IsEmpty && Current != null)
-                {
-                    moveBounds = Current.Bounds;
-                }
-            }
-            else
-            {
-                moving = false;
-                movePending = true;
-                moveAt = now;
-                nextScan = now + 90;
-            }
-            // Owned popups do not move with their owner. Poll translates the
-            // already-rendered band while the shell is being dragged, then the
-            // next valid layout replaces it after the move ends.
+            SetMove(id == 10 ? MovePhase.Dragging : MovePhase.Settling, Win.Bounds(target).Location);
             return;
         }
         // Selection, state, child and Z-order notifications also fire on focus
         // changes. Re-read them in place; only discard truly unsafe geometry.
         bool windowGone = (id is 0x8001 or 0x8003) && obj == 0 && child == 0;
-        if (id >= 0x8001 && !windowGone && SameView)
+        if (id >= 0x8001 && !windowGone && ((!Moving && SameView) || RetainMovedView()))
         {
-            if (id == 0x8004)
-            {
-                layers.Restack();
-            }
             if (id != 0x800b || h != target)
             {
                 nextScan = Math.Min(nextScan, Environment.TickCount64 + 75);
@@ -129,8 +134,7 @@ internal sealed class Tracker : IDisposable
         generation++;
         physical = Current = null;
         focusGraceUntil = 0;
-        moving = movePending = false;
-        moveBounds = Rectangle.Empty;
+        move = MovePhase.None;
         layers.Hide();
         nextScan = Environment.TickCount64 + wait;
     }
@@ -158,8 +162,7 @@ internal sealed class Tracker : IDisposable
             target = layout.Window;
             focusGraceUntil = 0;
         }
-        moving = movePending = false;
-        moveBounds = layout.Bounds;
+        move = MovePhase.None;
         physical = TileResolver.Resolve(layout, Preferences, layers.HideRealDrives, physical);
         RefreshVirtualDrives();
         nextScan = lastRead + 900;
@@ -171,17 +174,19 @@ internal sealed class Tracker : IDisposable
     bool DuringFocusChange => FocusChanging
         && (background || Win.GetForegroundWindow() == target);
 
+    bool DuringMoveHandoff => move == MovePhase.Settling && Environment.TickCount64 - moveAt < 750 && SameContent;
+
     public async void Poll(bool foregroundOnly = false)
     {
         long now = Environment.TickCount64;
-        bool allowBackground = !foregroundOnly && (Preferences.AnimateInBackground || Preferences.HideOtherDevices || Preferences.VirtualDriveCount > 0);
+        bool allowBackground = !foregroundOnly && AllowBackground;
         if (background != allowBackground)
         {
             background = allowBackground;
             Invalidate();
         }
         nint foreground = Win.GetForegroundWindow();
-        if (Current != null && !Current.Valid && !movePending)
+        if (Current != null && (Moving || !Current.Valid) && !RetainMovedView())
         {
             Invalidate(65);
         }
@@ -191,39 +196,28 @@ internal sealed class Tracker : IDisposable
             // layout discovery swap owners; do not blank the old band first.
             nextScan = Math.Min(nextScan, now);
         }
-        if (Current != null && Win.InMenu(target))
+        if (Current != null && Win.InMenuOrMove(target))
         {
             return;
         }
-        if (Current != null && now - lastRead > 2600 && scanning)
+        if (!Moving && Current != null && now - lastRead > 2600 && scanning)
         {
             Invalidate(65);
         }
 
-        if (moving || movePending)
+        // We only reach this point outside the native move/size loop. Recover
+        // if Explorer never sent MOVESIZEEND (including keyboard moves).
+        if (move == MovePhase.Dragging && now - moveAt > 250 && Win.GetAsyncKeyState(1) >= 0)
         {
-            var bounds = Win.Bounds(target);
-            if (!bounds.IsEmpty && !moveBounds.IsEmpty && bounds != moveBounds)
-            {
-                layers.Translate(bounds.X - moveBounds.X, bounds.Y - moveBounds.Y);
-                moveBounds = bounds;
-            }
+            SetMove(MovePhase.Settling, Win.Bounds(target).Location);
         }
-        if (moving && now - moveAt > 2500 && Win.GetAsyncKeyState(1) >= 0)
+        if (move == MovePhase.Settling && now - moveAt > 2500)
         {
-            moving = false;
-            movePending = true;
-            moveAt = now;
-            nextScan = now + 90;
-        }
-        if (!moving && movePending && now - moveAt > 2500)
-        {
-            movePending = false;
             Invalidate(65);
             return;
         }
 
-        if (disposed || scanning || moving || now < nextScan)
+        if (disposed || scanning || move == MovePhase.Dragging || now < nextScan)
         {
             return;
         }
@@ -239,15 +233,23 @@ internal sealed class Tracker : IDisposable
         {
             bool autoTiles = Preferences.AutoTiles, disksFirst = Preferences.HideOtherDevices;
             var layout = await Task.Run(() => locator.ReadCurrent(allowBackground, autoTiles, disksFirst));
-            if (stamp != generation || disposed || (Current != null && Win.InMenu(target)))
+            if (stamp != generation || disposed || (Current != null && Win.InMenuOrMove(target)))
             {
                 return;
             }
 
-            // UIA may transiently report no items or omit off-screen devices
-            // during activation. Retry only while the same view is still valid.
-            if (DuringFocusChange && (layout == null || (layout.View == Current!.View &&
-                (layout.Tiles.Length == 0 || layout.DeviceMasks.Length < Current.DeviceMasks.Length))))
+            // A move may have started while UIA was reading the view, before
+            // the first WinEvent was dispatched. Reject that scan as well.
+            if (Current != null && !Current.Valid && RetainMovedView() && stamp != generation)
+            {
+                return;
+            }
+
+            // UIA can briefly omit devices during activation or on mouse-up.
+            // Only bridge the handoff while the original view is still attached.
+            if ((DuringFocusChange || DuringMoveHandoff) &&
+                (layout == null || !layout.Valid || (layout.View == Current!.View &&
+                    (layout.Tiles.Length == 0 || layout.DeviceMasks.Length < Current.DeviceMasks.Length))))
             {
                 nextScan = Environment.TickCount64 + 80;
                 return;
@@ -270,7 +272,8 @@ internal sealed class Tracker : IDisposable
             }
             ApplyLayout(layout);
         }
-        catch (Exception) when (!disposed && DuringFocusChange) { nextScan = Environment.TickCount64 + 80; }
+        catch (Exception) when (disposed || stamp != generation) { }
+        catch (Exception) when (DuringFocusChange || DuringMoveHandoff) { nextScan = Environment.TickCount64 + 80; }
         catch (Exception e) { if (!disposed) { Invalidate(750); Status = e.GetType().Name; } }
         finally { scanning = false; }
     }

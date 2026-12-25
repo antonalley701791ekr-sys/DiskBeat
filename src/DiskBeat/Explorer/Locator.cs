@@ -72,7 +72,7 @@ internal sealed class Locator
 
                     int mode = (int)doc.CurrentViewMode;
                     log?.Invoke($"Shell: This PC, FVM={mode}, HWND={target}");
-                    if (Win.InMenu(target))
+                    if (Win.InMenuOrMove(target))
                     {
                         continue;
                     }
@@ -105,7 +105,7 @@ internal sealed class Locator
             var window = candidates[best];
             var layout = ReadView(window, log);
             var active = views[window];
-            if (layout != null && active.NeedsSort(layout, disksFirst) && layout.Valid && !Win.InMenu(window))
+            if (layout != null && active.NeedsSort(layout, disksFirst) && layout.Valid && !Win.InMenuOrMove(window))
             {
                 try
                 {
@@ -170,7 +170,7 @@ internal sealed class Locator
 
     Layout? ReadView(nint window, Action<string>? log)
     {
-        if (!Win.IsExplorer(window) || Win.InMenu(window))
+        if (!Win.IsExplorer(window) || Win.InMenuOrMove(window))
         {
             return null;
         }

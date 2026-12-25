@@ -12,9 +12,6 @@ internal static partial class Win
         public int L, T, R, B; public Rectangle Bounds => Rectangle.FromLTRB(L, T, R, B);
     }
     [DllImport(User)] internal static extern nint GetForegroundWindow();
-    [DllImport(User)] static extern nint GetWindow(nint h, uint command);
-    internal static nint WindowAbove(nint h) => GetWindow(h, 3); // GW_HWNDPREV
-    internal static nint Owner(nint h) => GetWindow(h, 4); // GW_OWNER
     [DllImport(User)] internal static extern bool IsIconic(nint h);
     [DllImport(User)] internal static extern bool IsWindow(nint h);
     [DllImport(User)] internal static extern bool IsWindowVisible(nint h);
@@ -27,7 +24,7 @@ internal static partial class Win
     }
     [DllImport(User)] static extern uint GetWindowThreadProcessId(nint h, nint pid);
     [DllImport(User)] static extern bool GetGUIThreadInfo(uint id, ref GuiInfo gui);
-    internal static bool InMenu(nint h)
+    internal static bool InMenuOrMove(nint h)
     {
         GuiInfo gui = new()
         {
@@ -47,13 +44,10 @@ internal static partial class Win
     [DllImport(User)] internal static extern uint GetDpiForWindow(nint h);
     [DllImport(User)] internal static extern bool GetWindowRect(nint h, out Rect r);
     [DllImport(User)] internal static extern bool SetWindowPos(nint h, nint after, int x, int y, int cx, int cy, uint flags);
-    [DllImport(User)] internal static extern nint BeginDeferWindowPos(int count);
-    [DllImport(User)] internal static extern nint DeferWindowPos(nint batch, nint h, nint after, int x, int y, int cx, int cy, uint flags);
-    [DllImport(User)] internal static extern bool EndDeferWindowPos(nint batch);
     [DllImport(User)] internal static extern bool ShowWindow(nint h, int cmd);
     [DllImport(User, CharSet = CharSet.Unicode)] static extern int GetClassName(nint h, StringBuilder s, int n);
     [DllImport(User, CharSet = CharSet.Unicode)] static extern int GetWindowText(nint h, StringBuilder s, int n);
-    [DllImport(User, CharSet = CharSet.Unicode)] internal static extern nint FindWindowEx(nint h, nint after, string cls, string? title);
+    [DllImport(User, CharSet = CharSet.Unicode)] internal static extern nint FindWindowEx(nint h, nint after, string? cls, string? title);
     internal delegate bool EnumChildProc(nint h, nint p);
     [DllImport(User)] static extern bool EnumWindows(EnumChildProc callback, nint p);
     [DllImport(User)] static extern bool EnumChildWindows(nint h, EnumChildProc callback, nint p);

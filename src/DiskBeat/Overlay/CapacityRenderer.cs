@@ -154,7 +154,7 @@ internal sealed unsafe partial class Layer
         // Explorer has no native pixels to restore for a virtual drive. Keep its
         // configured capacity visible without re-rasterizing every idle tick.
         bool showStatic = t.IsVirtual && (idle || original);
-        if (t.IsVirtual && !maskPosition.HasValue)
+        if (t.IsVirtual && !mask)
         {
             SampleVirtual(t);
         }
@@ -164,7 +164,6 @@ internal sealed unsafe partial class Layer
         }
         if (showStatic && visible && idleTile == t)
         {
-            CheckOrder();
             return;
         }
         blank = false;
@@ -174,7 +173,7 @@ internal sealed unsafe partial class Layer
             Restore();
             return;
         }
-        Present(t.Item.Location);
+        Present();
     }
 
     int TextInset => (int)Math.Round(2 * dpi / 96d);

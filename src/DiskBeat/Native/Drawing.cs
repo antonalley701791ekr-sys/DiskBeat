@@ -27,5 +27,5 @@ internal static partial class Win
     [DllImport(Gdi, CharSet = CharSet.Unicode)] internal static extern bool TextOut(nint dc, int x, int y, string text, int len);
     [DllImport(User, CharSet = CharSet.Unicode)] internal static extern int DrawText(nint dc, string text, int length, ref Rect rect, uint format);
     [DllImport(User)] internal static extern bool DrawIconEx(nint dc, int x, int y, nint icon, int width, int height, uint step, nint brush, uint flags);
-    [DllImport(User, SetLastError = true)] internal static extern bool UpdateLayeredWindow(nint h, nint dst, ref Point pos, ref Size size, nint src, ref Point origin, int key, ref Blend blend, int flags);
+    [DllImport(User, SetLastError = true)] internal static extern bool UpdateLayeredWindow(nint h, nint dst, nint pos, ref Size size, nint src, ref Point origin, int key, ref Blend blend, int flags);
 }
