@@ -4,6 +4,13 @@
 
 Turn the drive bars in Windows File Explorer into a music visualizer. Open **This PC** and play a song. One drive can follow the bass, another the vocals, and a third the treble.
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskbeat-en.png">
+  <img src="docs/diskbeat-en.gif" alt="Music spectrum demo: the bars and free-space values on four sample drives move to the kick drum, bass, vocals, and treble.">
+</picture>
+
+*Music spectrum mode with simulated audio levels and sample drives.*
+
 **Only the display changes. Your actual disk space stays the same.** Press `Ctrl + Alt + F9` to pause the animation and see the real free space on each drive.
 
 [Download the latest release](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [All releases](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [Changelog](CHANGELOG.en.md) · [MIT license](LICENSE)

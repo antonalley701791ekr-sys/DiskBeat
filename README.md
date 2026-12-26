@@ -4,6 +4,13 @@
 
 让 Windows「此电脑」里的磁盘容量条跟着音乐跳动。DiskBeat 分析扬声器或耳机正在播放的声音，把低音、人声和高频分别映射到不同磁盘上。
 
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskbeat.png">
+  <img src="docs/diskbeat.gif" alt="音乐频谱模式演示：四块示例磁盘的容量条分别随鼓点、低音、人声和高音起伏，可用空间数字同步变化。">
+</picture>
+
+*音乐频谱模式演示，使用模拟信号和示例磁盘。*
+
 **它只改变显示，不改变磁盘的实际容量。** 想查看真实剩余空间时，按 `Ctrl + Alt + F9` 即可暂停并恢复原样。
 
 [下载最新版](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [所有版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)

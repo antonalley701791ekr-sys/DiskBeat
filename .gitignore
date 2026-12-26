@@ -10,6 +10,12 @@
 !/LICENSE
 !/Directory.Build.props
 !/DiskBeat.sln
+!/docs/
+/docs/*
+!/docs/diskbeat.gif
+!/docs/diskbeat.png
+!/docs/diskbeat-en.gif
+!/docs/diskbeat-en.png
 !/src/
 /src/*
 !/src/DiskBeat/
