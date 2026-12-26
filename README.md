@@ -17,7 +17,7 @@
 
 ## 系统要求
 
-DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.1.3** 的兼容性说明：
+DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.1.4** 的兼容性说明：
 
 | 系统版本 | 下载哪个包 | 验证情况 |
 | --- | --- | --- |
@@ -31,16 +31,16 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 
 ## 下载与运行
 
-| Windows 架构 | 免安装版（解压后运行 `DiskBeat.exe`） | 安装版（当前用户，含开始菜单快捷方式） |
+| Windows 架构 | 免安装版（解压后运行 `DiskBeat.exe`） | MSI 安装版（当前用户，含开始菜单快捷方式） |
 | --- | --- | --- |
-| x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x64-portable.zip) | [下载 MSI](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x64.msi) |
-| x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x86-portable.zip) | [下载 MSI](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x86.msi) |
+| x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-en-US.msi) |
+| x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-en-US.msi) |
 
-上表对应 **v1.1.3**，两种包均自带运行时，任选一种即可。升级前请先在托盘中退出旧版。可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与该版本的 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/SHA256SUMS.txt) 核对下载文件。
+**v1.1.4** 的所有包均自带运行时，任选一个即可。升级前请先在托盘中退出旧版。可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/SHA256SUMS.txt) 核对下载文件。
 
-**MSI 装到哪里了？** 在开始菜单搜索 **DiskBeat** 即可打开设置。上表的 1.1.3 安装结束后会直接关窗，默认位置是 `%LOCALAPPDATA%\DiskBeat`，可按 `Win + R` 粘贴该路径查看。
+**选择安装位置**：在 MSI 向导的「目标文件夹」页输入完整路径，或点「更改」选择当前用户可写的专用目录，如 `D:\Apps\DiskBeat`。默认位置是 `%LOCALAPPDATA%\DiskBeat`。完成页会显示最终路径，可直接启动 DiskBeat，以后也能从开始菜单打开。
 
-**1.1.4 安装向导（源码构建）**：在「目标文件夹」输入完整路径，或点「更改」选择当前用户可写的专用目录，如 `D:\Apps\DiskBeat`。升级会预填旧位置，完成页会显示最终路径。若要换目录且已开启「登录 Windows 时启动」，请先在旧版中关闭，装好后再开启。更换目录或卸载都不会删除个人设置。
+**升级时换目录**：向导会预填旧位置。如果已开启「登录 Windows 时启动」，请先在旧版中关闭，换目录装好后再开启。更换目录或卸载都不会删除个人设置。
 
 1. 启动 DiskBeat，打开文件资源管理器中的「此电脑」，将视图切换到 **平铺**。
 2. 播放一首歌。默认的「音乐频谱」模式会让不同磁盘响应不同频段。

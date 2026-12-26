@@ -4,7 +4,7 @@
 
 Select a version number to download its files and checksums. `1.1.1-updated` is a separate experimental build. The app still reports its version as `1.1.1`.
 
-## 1.1.4 (unreleased) · Choose the MSI installation folder
+## [1.1.4](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.1.4) · Choose the MSI installation folder
 
 - Browse for a folder or type the full path. Upgrades prefill the previous folder. The final screen shows where DiskBeat was installed and lets you open settings.
 - Failed installations show the Windows Installer log location. Upgrades now remove the previous version inside the transaction so Windows Installer can restore it on rollback.

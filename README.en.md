@@ -17,7 +17,7 @@ Turn the drive bars in Windows File Explorer into a music visualizer. Open **Thi
 
 ## System requirements
 
-DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.1.3**.
+DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.1.4**.
 
 | Windows version | Download | What we've tested |
 | --- | --- | --- |
@@ -33,17 +33,17 @@ There is no native ARM64 build. Earlier Windows 10 versions are unverified. Wind
 
 | Windows architecture | Portable ZIP | MSI installer |
 | --- | --- | --- |
-| x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x64-portable.zip) | [Download MSI](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x64.msi) |
-| x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x86-portable.zip) | [Download MSI](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/DiskBeat-1.1.3-win-x86.msi) |
+| x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64.msi) |
+| x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86.msi) |
 
-These downloads are for **v1.1.3**. Both include the .NET runtime. If you're upgrading, quit the old version from the system tray first.
+All **v1.1.4** packages include the .NET runtime. Choose one. Before upgrading, quit the old version from the system tray.
 
 - **Portable:** Extract the ZIP and run `DiskBeat.exe`.
-- **Installer:** Search for **DiskBeat** in the Start menu to open settings. The 1.1.3 MSI closes without a completion screen. Press `Win + R` and enter `%LOCALAPPDATA%\DiskBeat` to open its default folder.
+- **Installer:** Enter a full path or click **Change** to choose a dedicated folder your account can write to, such as `D:\Apps\DiskBeat`. The default is `%LOCALAPPDATA%\DiskBeat`. The final screen shows the selected folder and lets you launch DiskBeat. You can also open it from the Start menu.
 
-**1.1.4 setup wizard (built from source):** Enter a full path or click **Change** to select a dedicated folder your account can write to, such as `D:\Apps\DiskBeat`. Upgrades prefill the previous folder. The final screen shows the selected path. If you use **Start when I sign in to Windows**, turn it off in the old copy before moving, then turn it back on in the new copy. Changing folders or uninstalling keeps your settings.
+Upgrades prefill the previous folder. If you use **Start when I sign in to Windows**, turn it off in the old copy before moving to a different folder, then turn it back on in the new copy. Changing folders or uninstalling keeps your settings.
 
-To verify a download, run `Get-FileHash .\DiskBeat-1.1.3-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/SHA256SUMS.txt).
+To verify a download, run `Get-FileHash .\DiskBeat-1.1.4-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/SHA256SUMS.txt).
 
 1. Start DiskBeat. In File Explorer, open **This PC** and select **View → Tiles**.
 2. Play music through your speakers or headphones. In the default **Music spectrum** mode, each drive responds to a different frequency band.
