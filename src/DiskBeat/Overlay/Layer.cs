@@ -12,7 +12,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
     readonly int dpi;
     readonly bool mask;
     bool visible, blank;
-    DriveTile? idleTile;
+    (DriveTile Tile, Instrument Kind, string? Alias, bool Bar, string? Alert)? idleTile;
     public Layer(Layout layout, Rectangle item, bool mask = false)
     {
         explorer = layout.Window;
@@ -152,7 +152,7 @@ internal sealed unsafe partial class Layer : NativeWindow, IDisposable
     {
         if (!visible || background != color)
         {
-            SetVirtualBackground(color);
+            SetBackground(color);
             blank = false;
             Restore();
         }

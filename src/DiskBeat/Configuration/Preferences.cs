@@ -12,6 +12,10 @@ internal enum Role
 {
     Auto, Kick, Bass, Voice, Treble, Drop, Left, Right, Custom
 }
+internal enum Instrument
+{
+    Auto, Kick, Bass, Vocal, Cymbal, Piano, Guitar
+}
 internal enum Direction
 {
     Forward, Reverse, Bounce
@@ -23,6 +27,7 @@ internal sealed class DrivePreferences
     public long? VirtualSizeGb { get; set; }
     public bool Enabled { get; set; } = true;
     public Role Role { get; set; }
+    public Instrument Instrument { get; set; }
     public double Low { get; set; } = 20;
     public double High { get; set; } = 120;
     public double Gain { get; set; } = 1;
@@ -32,6 +37,11 @@ internal sealed partial class Preferences
 {
     public UiLanguage Language { get; set; } = UiLanguage.System;
     public Mode Mode { get; set; } = Mode.Spectrum;
+    public bool DiskBand { get; set; }
+    public bool ShowInstrumentNames { get; set; } = true;
+    public bool KeepBandWhenSilent { get; set; } = true;
+    internal bool StaticBand => DiskBand && KeepBandWhenSilent;
+    internal bool HasPlaybackVisuals => DiskBand || AnimateBar || AnimateText;
     public bool AnimateBar { get; set; } = true;
     public bool AnimateText { get; set; } = true;
     public bool ColorNumbers { get; set; } = true;

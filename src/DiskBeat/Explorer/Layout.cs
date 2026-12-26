@@ -7,6 +7,7 @@ internal record DriveTile(string Letter, string Name, Rectangle Item, Rectangle 
 {
     internal Rectangle Icon { get; init; }
     internal Rectangle Title { get; init; }
+    internal string? VolumeLabel { get; init; }
     internal bool IsVirtual => Method == "虚拟";
     internal string MethodLabel => Method switch
     {
@@ -54,11 +55,11 @@ internal record Layout(nint Window, nint View, Rectangle Bounds, Rectangle Viewp
     internal bool Valid => CanRender(out bool screenAligned) && screenAligned;
 }
 
-internal sealed class DriveCache
+internal sealed class DriveCache(bool includeLabels = false)
 {
-    readonly Dictionary<string, (long Stamp, long Total, long Available)> cache = new();
+    readonly Dictionary<string, (long Stamp, long Total, long Available, string? Label)> cache = new();
     internal static bool Supports(DriveType type) => type is DriveType.Fixed or DriveType.Removable or DriveType.Ram;
-    public (long Total, long Available) Read(string letter)
+    public (long Total, long Available, string? Label) Read(string letter)
     {
         long now = Environment.TickCount64;
         if (!cache.TryGetValue(letter, out var d) || now - d.Stamp > 5000)
@@ -72,11 +73,19 @@ internal sealed class DriveCache
                 }
 
                 long total = drive.TotalSize;
-                d = (now, total, Math.Clamp(drive.AvailableFreeSpace, 0, total));
+                // Read the real volume label on the discovery worker, not in the paint loop.
+                // An empty label means a localized shell default; null means unavailable.
+                string? label = null;
+                if (includeLabels)
+                {
+                    try { label = drive.VolumeLabel; }
+                    catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+                }
+                d = (now, total, Math.Clamp(drive.AvailableFreeSpace, 0, total), label);
                 cache[letter] = d;
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException) { return default; }
         }
-        return (d.Total, d.Available);
+        return (d.Total, d.Available, d.Label);
     }
 }

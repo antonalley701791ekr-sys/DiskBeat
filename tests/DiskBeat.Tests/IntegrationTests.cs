@@ -9,6 +9,7 @@ internal static partial class Program
     static partial void MoreTests()
     {
         PreferenceTests();
+        InstrumentTests();
         VirtualTileTests();
         OverlayLifecycleTests();
         var layout = TestLayout(1);
@@ -51,11 +52,19 @@ internal static partial class Program
                 var legacy = store.Load();
                 Assert(legacy.VirtualSizeGb("V1:") == 1355 && legacy.VirtualSizeGb("V2:") == 1355 && legacy.Drive("V1:").Gain == 2,
                     "old global capacity applies to existing and new virtual drives");
+                Assert(legacy.ShowInstrumentNames && legacy.KeepBandWhenSilent, "missing band settings default on without changing themes");
+                Assert(!legacy.DiskBand && legacy.Drive("V1:").Instrument == Instrument.Auto, "legacy theme is unchanged");
                 Assert(legacy.Mode == Mode.Stereo && !legacy.Proximity && legacy.AnimateInBackground && legacy.HideOtherDevices && legacy.AutoTiles
                     && legacy.Language == UiLanguage.System, "missing keys get new defaults without losing other settings");
                 File.WriteAllText(path, "{invalid");
                 Assert(store.Load().Mode == Mode.Spectrum && store.Error != null, "corrupt config");
                 var pref = new Preferences { Mode = Mode.Conservation, RedAt = 80, BlueAt = 10, Blue = "bad", Silence = -7 };
+                pref.DiskBand = true;
+                pref.ShowInstrumentNames = false;
+                pref.KeepBandWhenSilent = false;
+                pref.Drive("A:").Instrument = Instrument.Guitar;
+                pref.Drive("V1:").Instrument = Instrument.Vocal;
+                pref.Drive("V2:").Instrument = (Instrument)99;
                 pref.Proximity = true;
                 pref.Language = UiLanguage.English;
                 pref.AnimateInBackground = false;
@@ -73,6 +82,10 @@ internal static partial class Program
                 var read = store.Load();
                 Assert(read.Drive("A:").VirtualSizeGb == null && read.VirtualSizeGb("V1:") == 128 && read.VirtualSizeGb("V2:") == 65536
                     && read.VirtualSizeGb("V3:") == 1 && read.VirtualSizeGb("V4:") == 500, "persist bounded per-virtual-drive capacities only");
+                Assert(!read.ShowInstrumentNames && !read.KeepBandWhenSilent, "explicit band opt-outs survive restart");
+                Assert(read.DiskBand && read.Drive("A:").Instrument == Instrument.Guitar &&
+                    read.Drive("V1:").Instrument == Instrument.Vocal && read.Drive("V2:").Instrument == Instrument.Auto,
+                    "persist theme and per-drive choices, validate unknown instruments");
                 Assert(read.Mode == Mode.Conservation && read.Calibrations["A:"] == c && read.Drive("A:").Role == Role.Drop, "roundtrip");
                 Assert(read.Proximity && read.Language == UiLanguage.English && !read.AnimateInBackground && !read.HideOtherDevices && !read.AutoTiles,
                     "explicit choices survive restart");

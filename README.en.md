@@ -17,11 +17,11 @@ Turn the drive bars in Windows File Explorer into a music visualizer. Open **Thi
 
 ## System requirements
 
-DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.1.4**.
+DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.2.0**.
 
 | Windows version | Download | What we've tested |
 | --- | --- | --- |
-| Windows 10 22H2 (64-bit, build 19045) | `win-x64` | Both 64-bit and 32-bit processes passed all 11,649 automated checks on this system. |
+| Windows 10 22H2 (64-bit, build 19045) | `win-x64` | Both 64-bit and 32-bit processes passed all 12,121 automated checks on this system. |
 | Windows 10 22H2 (32-bit) | `win-x86` | A 32-bit build is available. We haven't tested it on a 32-bit installation of Windows. |
 | Windows 11 (x64, including 24H2 and 25H2) | `win-x64` | .NET 10 supports these versions. We haven't verified how the overlays appear in Explorer on them. |
 
@@ -33,21 +33,39 @@ There is no native ARM64 build. Earlier Windows 10 versions are unverified. Wind
 
 | Windows architecture | Portable ZIP | MSI installer |
 | --- | --- | --- |
-| x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64.msi) |
-| x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86.msi) |
+| x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64.msi) |
+| x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86.msi) |
 
-All **v1.1.4** packages include the .NET runtime. Choose one. Before upgrading, quit the old version from the system tray.
+All **v1.2.0** packages include the .NET runtime. Choose one. Before upgrading, quit the old version from the system tray.
 
 - **Portable:** Extract the ZIP and run `DiskBeat.exe`.
 - **Installer:** Enter a full path or click **Change** to choose a dedicated folder your account can write to, such as `D:\Apps\DiskBeat`. The default is `%LOCALAPPDATA%\DiskBeat`. The final screen shows the selected folder and lets you launch DiskBeat. You can also open it from the Start menu.
 
 Upgrades prefill the previous folder. If you use **Start when I sign in to Windows**, turn it off in the old copy before moving to a different folder, then turn it back on in the new copy. Changing folders or uninstalling keeps your settings.
 
-To verify a download, run `Get-FileHash .\DiskBeat-1.1.4-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/SHA256SUMS.txt).
+To verify a download, run `Get-FileHash .\DiskBeat-1.2.0-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/SHA256SUMS.txt).
 
 1. Start DiskBeat. In File Explorer, open **This PC** and select **View → Tiles**.
 2. Play music through your speakers or headphones. In the default **Music spectrum** mode, each drive responds to a different frequency band.
 3. Double-click the DiskBeat icon in the system tray to open settings. If you have only one drive, add virtual drives to show more frequency bands. They appear only on screen and never mount new volumes.
+
+## Disk Band
+
+Choose **Settings → Appearance → Drive theme → Disk Band**. Play music to preview kick, bass, vocals, cymbals, piano and electric guitar at once. Disk Band works with all 10 visualization modes. The Windows appearance remains the default.
+
+No music playing? Select **Silent rehearsal · 8 s** below the six instruments. Watch the kick strike, the bass sustain and the cymbals join in. The test runs in memory and can be stopped at any time.
+
+![Disk Band icons and capacity bars for all six instruments](docs/diskband-en.png)
+
+**The band stays visible when the music stops.** By default, the icons, names and bar textures remain still. Real drives show their actual capacity; virtual drives show their configured values. Uncheck **Keep Disk Band visible when music stops** to restore the original appearance after silence.
+
+**Show instrument names** is independent. Titles such as “Kick (C:)” and “Bass · Work (D:)” keep the letter and any custom label without renaming a drive. Turn off names, bar animation and text animation for an icons-only view.
+
+[Disk Band design notes: artwork, audio features, animation and display aliases (Chinese)](docs/diskband.md)
+
+- In **Appearance → Assign instruments**, pick a part for each physical or virtual drive. Auto cycles through the lineup above. To fill out the band, add virtual drives under **Drives**.
+- Leave the frequency role on Auto to follow spectral energy, attack and sustain. Explicit bands, channels and special roles retain their existing signal and change only their look. These are real-time estimates, not isolated stems. Several instruments may respond together.
+- Pausing DiskBeat or switching back to Windows restores the original appearance without clearing your assignments.
 
 ## Modes to try
 
@@ -66,7 +84,7 @@ DiskBeat has 10 modes. Assign frequency bands to individual drives, tune sensiti
 | `Ctrl + Alt + F9` | Restore the real free-space values and pause. |
 | `Ctrl + Alt + F10` | Quit DiskBeat. Closing the settings window leaves it running in the system tray. |
 
-- **The MSI closes immediately.** Search for DiskBeat in the Start menu first. If installation failed, check the log path on the 1.1.4 error screen. If the wizard never opens, run `msiexec /i "DiskBeat-1.1.4-win-x64-en-US.msi" /L*V "%TEMP%\DiskBeat-install.log"` in Command Prompt in the download folder, substituting your MSI filename. Redact usernames and personal paths before sharing errors.
+- **The MSI closes immediately.** Search for DiskBeat in the Start menu first. If installation failed, check the log path on the installer error screen. If the wizard never opens, run `msiexec /i "DiskBeat-1.2.0-win-x64-en-US.msi" /L*V "%TEMP%\DiskBeat-install.log"` in Command Prompt in the download folder, substituting your MSI filename. Redact usernames and personal paths before sharing errors.
 - **The music is playing but the bars aren't moving.** Confirm that **This PC** is in **Tiles** view. Under **Audio**, check that **Output device** matches the device your player uses. If you just switched headphones, click **Reconnect**.
 - **Cloud or optical drives are missing.** Under **General**, turn off **Show only disks and move them first under Devices and drives**. You can also disable the automatic switch to Tiles view.
 - **The bars don't line up.** Under **Diagnostics**, turn on the outlines to check placement, then use **Manual calibration**. After resizing the window or changing display scaling, wait for Explorer to finish rearranging the tiles before calibrating.

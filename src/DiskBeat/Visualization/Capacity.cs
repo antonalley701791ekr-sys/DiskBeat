@@ -73,7 +73,11 @@ internal static class Capacity
 }
 
 // The only mutable quantity that both text and bar consume is free bytes.
-internal readonly record struct Visual(long Free, double Red, double Presence = 1)
+internal readonly record struct Visual(long Free, double Red, double Presence = 1, Performance Music = default)
 {
+    // Playback strength and visibility of the static theme are independent. In particular,
+    // zero presence also occurs for disabled, selected and temporarily revealed drives.
+    public bool AtRest { get; init; }
+    public bool Visible(Preferences p) => AtRest ? p.StaticBand : Presence > 0 && p.HasPlaybackVisuals;
     public double Used(long total) => 1 - Math.Clamp(Free, 0, total) / (double)total;
 }

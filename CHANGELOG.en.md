@@ -4,6 +4,12 @@
 
 Select a version number to download its files and checksums. `1.1.1-updated` is a separate experimental build. The app still reports its version as `1.1.1`.
 
+## [1.2.0](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.2.0) · Disk Band
+
+- Choose **Settings → Appearance → Drive theme → Disk Band** to assign kick, bass, vocals, cymbals, piano or electric guitar to real and virtual drives. The theme works with all 10 modes. Windows remains the default.
+- Instrument icons and capacity bars respond to attacks, sustained notes and changes in the spectrum. Select **Silent rehearsal · 8 s** to preview all six without playing music.
+- When music stops, the instruments stay visible by default and the bars return to actual or configured capacity. You can hide instrument names separately. DiskBeat never renames a drive.
+
 ## [1.1.4](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.1.4) · Choose the MSI installation folder
 
 - Browse for a folder or type the full path. Upgrades prefill the previous folder. The final screen shows where DiskBeat was installed and lets you open settings.

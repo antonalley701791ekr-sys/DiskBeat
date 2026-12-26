@@ -8,7 +8,7 @@ namespace DiskBeat.Explorer;
 internal sealed class Locator
 {
     const string Computer = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}";
-    readonly DriveCache drives = new();
+    readonly DriveCache drives = new(includeLabels: true);
     readonly Dictionary<nint, ComputerView> views = [];
     static readonly Regex LetterPattern = new(@"\(([a-zA-Z]:)\)", RegexOptions.CultureInvariant);
     static readonly Condition ItemsAndHeaders = new OrCondition(
@@ -227,7 +227,7 @@ internal sealed class Locator
                 continue;
             }
 
-            var (total, free) = letter.Length == 0 ? default : drives.Read(letter);
+            var (total, free, label) = letter.Length == 0 ? default : drives.Read(letter);
             if (total <= 0)
             {
                 otherItems.Add(rect);
@@ -284,7 +284,8 @@ internal sealed class Locator
             var tile = new DriveTile(letter, name, rect, bar, text, native, selected, "UIA", total, free)
             {
                 Icon = icon,
-                Title = title
+                Title = title,
+                VolumeLabel = label
             };
             tiles.Add(tile);
             log?.Invoke($" {letter} {tile.Method} located={tile.Located}, bar={bar}, text={text}, selected={selected}, '{native}'");

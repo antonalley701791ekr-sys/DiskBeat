@@ -17,11 +17,11 @@
 
 ## 系统要求
 
-DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.1.4** 的兼容性说明：
+DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.2.0** 的兼容性说明：
 
 | 系统版本 | 下载哪个包 | 验证情况 |
 | --- | --- | --- |
-| Windows 10 22H2（64 位，内部版本 19045） | `win-x64` | 在此系统上，64 位和 32 位进程均通过了全部 11,649 项自动化检查。 |
+| Windows 10 22H2（64 位，内部版本 19045） | `win-x64` | 在此系统上，64 位和 32 位进程均通过了全部 12,121 项自动化检查。 |
 | Windows 10 22H2（32 位） | `win-x86` | 提供 32 位构建，尚未在 32 位 Windows 上单独实测。 |
 | Windows 11（x64，如 24H2、25H2） | `win-x64` | .NET 10 支持这些系统版本，尚未在这些版本上验证资源管理器中的显示效果。 |
 
@@ -33,10 +33,10 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 
 | Windows 架构 | 免安装版（解压后运行 `DiskBeat.exe`） | MSI 安装版（当前用户，含开始菜单快捷方式） |
 | --- | --- | --- |
-| x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x64-en-US.msi) |
-| x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/DiskBeat-1.1.4-win-x86-en-US.msi) |
+| x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-en-US.msi) |
+| x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-en-US.msi) |
 
-**v1.1.4** 的所有包均自带运行时，任选一个即可。升级前请先在托盘中退出旧版。可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.4/SHA256SUMS.txt) 核对下载文件。
+**v1.2.0** 的所有包均自带运行时，任选一个即可。升级前请先在托盘中退出旧版。可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/SHA256SUMS.txt) 核对下载文件。
 
 **选择安装位置**：在 MSI 向导的「目标文件夹」页输入完整路径，或点「更改」选择当前用户可写的专用目录，如 `D:\Apps\DiskBeat`。默认位置是 `%LOCALAPPDATA%\DiskBeat`。完成页会显示最终路径，可直接启动 DiskBeat，以后也能从开始菜单打开。
 
@@ -45,6 +45,24 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 1. 启动 DiskBeat，打开文件资源管理器中的「此电脑」，将视图切换到 **平铺**。
 2. 播放一首歌。默认的「音乐频谱」模式会让不同磁盘响应不同频段。
 3. 双击系统托盘里的 DiskBeat 图标打开设置。只有一块磁盘？可以添加几块虚拟磁盘，让它们分别响应鼓点、人声和高音。虚拟磁盘只用于显示，不会挂载新卷。
+
+## 磁盘乐队
+
+在 **设置 → 外观 → 磁盘主题** 选择「磁盘乐队」。播放音乐时可以在设置里同时预览底鼓、贝斯、人声、镲片、钢琴和电吉他。这个主题可搭配全部 10 种律动模式，默认仍使用 Windows 原生外观。
+
+不用播放音乐也能试。点六件乐器下方的 **「无声试演 · 8 秒」**，先看底鼓敲下、贝斯持续振动，再看镲片加入。测试只在内存中运行，可以随时停止。
+
+![磁盘乐队的六种乐器图标和容量条](docs/diskband.png)
+
+**音乐停止，乐队仍在。**「音乐停止后保留乐队外观」默认开启。静音时，乐器图标、名称和容量条纹理保留，动画停下。真实盘显示实际容量，虚拟盘显示设定值。取消勾选后，静音超时会恢复原样。
+
+「显示乐器名」可独立开关。标题如「底鼓 (C:)」或「贝斯 · 工作资料 (D:)」会保留盘符和自定义卷标，不会修改真实卷标。关闭乐器名、容量条和数字动画，就只替换图标。
+
+[查看磁盘乐队设计方案：乐器造型、声音特征、动画参数与可选别名](docs/diskband.md)
+
+- 在「外观 → 分配乐器」为真实盘和虚拟盘分别选择乐器。选择「自动」时，默认按上述顺序循环分配。只有一块磁盘时，可在「磁盘」页添加虚拟盘。
+- 在「磁盘」页保留「频段角色 → 自动分配」，让乐器响应频谱、起音和延音特征。手动指定频段、声道或特殊角色时，保留原有信号，乐器只改变外观。这是实时特征估算，不是音源分离，多件乐器可能同时响应。
+- 暂停 DiskBeat 或切回 Windows 主题仍可恢复原样，不会清除乐器选择。
 
 ## 试试这些模式
 
@@ -63,7 +81,7 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 | `Ctrl + Alt + F9` | 恢复真实容量显示并暂停 |
 | `Ctrl + Alt + F10` | 完全退出。仅关闭设置窗口会继续在托盘运行 |
 
-- **MSI 一闪而过**：先在开始菜单搜索 DiskBeat。若未安装，查看 1.1.4 失败页上的日志路径。若连向导都没出现，在安装包所在目录打开命令提示符（cmd），运行 `msiexec /i "DiskBeat-1.1.4-win-x64.msi" /L*V "%TEMP%\DiskBeat-install.log"`（替换为实际文件名）。分享报错时请遮挡用户名和个人路径。
+- **MSI 一闪而过**：先在开始菜单搜索 DiskBeat。若未安装，查看安装失败页上的日志路径。若连向导都没出现，在安装包所在目录打开命令提示符（cmd），运行 `msiexec /i "DiskBeat-1.2.0-win-x64.msi" /L*V "%TEMP%\DiskBeat-install.log"`（替换为实际文件名）。分享报错时请遮挡用户名和个人路径。
 - **有声音但没有律动**：确认「此电脑」处于平铺视图，检查设置中的播放设备是否与播放器一致。切换耳机后可以点「重新连接」。
 - **网盘或光驱不见了**：默认会遮住部分非磁盘设备，并将磁盘排到前面。可在设置中关闭这项功能，也可以关闭自动切换平铺视图。
 - **容量条对不齐**：打开「调试与校准」，先用定位框检查位置，再手动校准。调整窗口大小或显示缩放后，等资源管理器完成布局再校准。

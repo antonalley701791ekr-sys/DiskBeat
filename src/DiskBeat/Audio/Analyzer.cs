@@ -6,6 +6,7 @@ internal sealed class AudioFrame
     public int Rate, Size, Channels;
     public long Stamp, LastSound, Beat, Strong;
     public double Left, Right, Rms, Tempo = 500, Flux, Impact;
+    public InstrumentSignals Instruments;
     public readonly double[] Power = new double[4097];
     public double Band(double low, double high)
     {
@@ -46,11 +47,12 @@ internal sealed class AudioFrame
         b.Tempo = Tempo;
         b.Flux = Flux;
         b.Impact = Impact;
+        b.Instruments = Instruments;
         Array.Copy(Power, b.Power, Size / 2 + 1);
     }
 }
 
-internal readonly record struct Detection(double GateDb, double BeatSensitivity)
+internal readonly record struct Detection(double GateDb, double BeatSensitivity, bool DiskBand = false)
 {
     public double Gate => Math.Pow(10, GateDb / 20);
 }
@@ -60,6 +62,7 @@ internal sealed class Analyzer
     readonly Complex[] spectrum;
     readonly float[] window;
     readonly double[] previous;
+    double[]? attackBins;
     readonly int exponent;
     double bassMean, levelMean, fluxMean, previousBass;
     public AudioFrame Frame { get; } = new();
@@ -85,12 +88,15 @@ internal sealed class Analyzer
         var f = Frame;
         int n = f.Size;
         double dt = Math.Clamp(now - f.Stamp, 1, 100);
-        if (now - f.Stamp > 250)
+        bool reset = now - f.Stamp > 250;
+        if (reset)
         {
             bassMean = levelMean = fluxMean = previousBass = 0;
             Array.Clear(previous);
         }
+        var last = reset ? default : f.Instruments;
         f.Stamp = now;
+        f.Instruments = default;
         double l = 0, r = 0;
         for (int i = 0; i < n; i++)
         {
@@ -117,7 +123,10 @@ internal sealed class Analyzer
         // Pack L + iR into one FFT. Folding +/- k cancels the cross term, so
         // even anti-phase stereo has the correct nonzero spectral energy.
         FastFourierTransform.FFT(true, exponent, spectrum);
-        double sum = 0, flux = 0;
+        double sum = 0, flux = 0, oldLeft = 0;
+        // Only Disk Band needs a scratch spectrum for the midrange attack. Reuse it across frames.
+        var instruments = d.DiskBand ? new InstrumentDetector(f.Rate, n,
+            attackBins ??= new double[previous.Length]) : default;
         for (int k = 1; k <= n / 2; k++)
         {
             var a = spectrum[k];
@@ -131,8 +140,20 @@ internal sealed class Analyzer
             sum += power;
             f.Power[k] = sum;
             double amplitude = Math.Sqrt(power);
-            flux += Math.Max(0, amplitude - previous[k]);
+            double rise = Math.Max(0, amplitude - previous[k]);
+            flux += rise;
+            if (d.DiskBand)
+            {
+                // The left neighbor has already been overwritten. Save it as we go so the
+                // detector can compare all three bins without copying the previous FFT.
+                instruments.Add(k, amplitude, oldLeft, previous[k], k < n / 2 ? previous[k + 1] : 0);
+                oldLeft = previous[k];
+            }
             previous[k] = amplitude;
+        }
+        if (d.DiskBand)
+        {
+            f.Instruments = instruments.Measure(f, dt, d.BeatSensitivity, last, previousBass);
         }
         double bass = f.Band(20, 155), threshold = Math.Max(.0007, gate * 2);
         f.Flux = flux;

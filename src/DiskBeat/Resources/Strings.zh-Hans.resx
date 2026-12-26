@@ -91,7 +91,7 @@
   <data name="Release" xml:space="preserve"><value>回落 · Release</value></data>
   <data name="PeakHold" xml:space="preserve"><value>峰值保持</value></data>
   <data name="Elasticity" xml:space="preserve"><value>回弹</value></data>
-  <data name="Silence" xml:space="preserve"><value>静音恢复</value></data>
+  <data name="Silence" xml:space="preserve"><value>静音后容量还原</value></data>
   <data name="AnimateBar" xml:space="preserve"><value>重绘完整容量槽</value></data>
   <data name="AnimateText" xml:space="preserve"><value>动态可用容量数字</value></data>
   <data name="AutoUnits" xml:space="preserve"><value>容量单位自动切换（关闭后固定为 GB）</value></data>
@@ -219,4 +219,31 @@
   <data name="OverlayError" xml:space="preserve"><value>覆盖已隐藏，稍后重试 · {0}</value></data>
   <data name="ReadError" xml:space="preserve"><value>无法读取配置，已使用默认参数。</value></data>
   <data name="WriteError" xml:space="preserve"><value>无法保存配置，请检查当前用户的目录权限。</value></data>
+  <data name="DriveTheme" xml:space="preserve"><value>磁盘主题</value></data>
+  <data name="WindowsTheme" xml:space="preserve"><value>Windows 原生</value></data>
+  <data name="DiskBand" xml:space="preserve"><value>磁盘乐队</value></data>
+  <data name="ShowInstrumentNames" xml:space="preserve"><value>显示乐器名</value></data>
+  <data name="InstrumentNamesHint" xml:space="preserve"><value>只替换显示标题，保留盘符和自定义卷标。暂停时显示原名。</value></data>
+  <data name="KeepBandWhenSilent" xml:space="preserve"><value>音乐停止后保留乐队外观</value></data>
+  <data name="KeepBandHint" xml:space="preserve"><value>静音时保留乐器图标、名称和容量条纹理，停止动画并显示实际容量。取消勾选可在静音后恢复原样。</value></data>
+  <data name="InstrumentAuto" xml:space="preserve"><value>自动</value></data>
+  <data name="InstrumentKick" xml:space="preserve"><value>底鼓</value></data>
+  <data name="InstrumentBass" xml:space="preserve"><value>贝斯</value></data>
+  <data name="InstrumentVocal" xml:space="preserve"><value>人声</value></data>
+  <data name="InstrumentCymbal" xml:space="preserve"><value>镲片</value></data>
+  <data name="InstrumentPiano" xml:space="preserve"><value>钢琴</value></data>
+  <data name="InstrumentGuitar" xml:space="preserve"><value>电吉他</value></data>
+  <data name="BandPreviewHint" xml:space="preserve"><value>播放音乐可预览六种响应，静音时显示样例。乐器按频谱、起音和延音估算，并非独立音轨。</value></data>
+  <data name="BandTestStart" xml:space="preserve"><value>无声试演 · 8 秒</value></data>
+  <data name="BandTestStop" xml:space="preserve"><value>停止试演</value></data>
+  <data name="BandTestHint" xml:space="preserve"><value>用测试信号观察六种响应，不播放声音。</value></data>
+  <data name="BandTestLow" xml:space="preserve"><value>70 Hz 持续低音：底鼓先响，贝斯接住。</value></data>
+  <data name="BandTestMixed" xml:space="preserve"><value>叠加 8500 Hz 突发：镲片响应，贝斯保持。</value></data>
+  <data name="BandTestSustained" xml:space="preserve"><value>750 Hz 持续中音：观察人声声纹。</value></data>
+  <data name="BandTestKeys" xml:space="preserve"><value>260 / 1550 Hz 短促起音：观察琴键切换。</value></data>
+  <data name="BandTestBright" xml:space="preserve"><value>3100 Hz 明亮起音：观察电吉他拨弦。</value></data>
+  <data name="InstrumentAssignment" xml:space="preserve"><value>分配乐器</value></data>
+  <data name="InstrumentHint" xml:space="preserve"><value>所有律动模式均可使用。频段角色为“自动分配”时跟随乐器；指定频段或声道时只换外观。</value></data>
+  <data name="ManageDrives" xml:space="preserve"><value>管理磁盘与虚拟盘</value></data>
+  <data name="BarAndText" xml:space="preserve"><value>容量条与文字</value></data>
 </root>

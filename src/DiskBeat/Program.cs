@@ -13,6 +13,7 @@ internal sealed class Program : IDisposable
     readonly Loopback audio = new();
     readonly AudioFrame frame = new();
     readonly Engine engine = new();
+    Engine? testEngine;
     readonly FrameClock clock;
     readonly Commands commands;
     readonly Tray tray;
@@ -27,9 +28,11 @@ internal sealed class Program : IDisposable
     public bool Debug { get; private set; }
     public bool Paused { get; private set; }
     public Preferences Prefs { get; private set; }
-    public Mode Mode => Prefs.AutoSwitch ? engine.CurrentMode : Prefs.Mode;
+    public Mode Mode => Prefs.AutoSwitch ? (testEngine ?? engine).CurrentMode : Prefs.Mode;
     public Layout? LastLayout { get; private set; }
-    public string Device => signal.Running ? string.Format(Strings.MemoryTest, signal.Frequency) : audio.Status;
+    public TestStage Rehearsal => signal.IsRehearsal ? signal.Stage : TestStage.Off;
+    public string Device => signal.Stage == TestStage.Off ? audio.Status :
+        string.Format(Strings.MemoryTest, signal.Stage == TestStage.Mixed ? "70 + 8500" : signal.Frequency);
     public string Status => store.Error ?? (Paused ? Strings.PausedStatus : tracker.Current != null ? tracker.Status :
         LastLayout != null ? string.Format(Strings.LastLayout, LastLayout.Dpi, LastLayout.Tiles.Length) : Strings.WaitingForTiles);
     public string KeyStatus => commands.Status;
@@ -93,6 +96,10 @@ internal sealed class Program : IDisposable
             return;
         }
 
+        if (id is 1 or 2 or 3 && signal.IsRehearsal)
+        {
+            signal.Stop();
+        }
         switch (id)
         {
             case 1:
@@ -141,8 +148,24 @@ internal sealed class Program : IDisposable
     {
         Paused = false;
         Debug = false;
+        testEngine = null;
         signal.Start();
         settings?.RefreshState();
+    }
+
+    public void ToggleRehearsal()
+    {
+        if (signal.IsRehearsal)
+        {
+            signal.Stop();
+        }
+        else if (Prefs.DiskBand)
+        {
+            // Unlike the diagnostics page, previewing must not unpause Explorer.
+            testEngine = null;
+            signal.Start(rehearsal: true);
+        }
+        clock.Wake();
     }
 
     public void Recheck()
@@ -170,7 +193,12 @@ internal sealed class Program : IDisposable
     {
         var p = Prefs;
         p.Validate();
-        var updated = new CaptureOptions(p.EndpointId, new(p.GateDb, p.BeatSensitivity));
+        if (!p.DiskBand && audio.Options.Detection.DiskBand)
+        {
+            if (signal.IsRehearsal) { signal.Stop(); }
+            layers.HideRealDrives();
+        }
+        var updated = new CaptureOptions(p.EndpointId, new(p.GateDb, p.BeatSensitivity, p.DiskBand));
         bool restart = updated.Endpoint != audio.Options.Endpoint;
         audio.Options = updated;
         if (restart)
@@ -219,7 +247,11 @@ internal sealed class Program : IDisposable
         if (settings == null)
         {
             settings = new SettingsWindow(this);
-            settings.Closed += (_, _) => settings = null;
+            settings.Closed += (_, _) =>
+            {
+                settings = null;
+                if (signal.IsRehearsal) { signal.Stop(); }
+            };
         }
         settings.Show();
         if (settings.WindowState == WindowState.Minimized)
@@ -349,33 +381,35 @@ internal sealed class Program : IDisposable
             }
             bool showTiles = ready && !Paused && !Calibrating;
             bool foregroundView = ready && l != null && l.Window == Win.GetForegroundWindow();
-            bool canAnimate = showTiles && !tracker.Blocked && (Prefs.AnimateInBackground || foregroundView);
-            // A foreground app naturally covers the child layers. Keep the last
-            // frame until the view is active again or the tracker invalidates it.
-            bool retainForFocus = ready && !Prefs.AnimateInBackground && (!foregroundView || tracker.FocusChanging);
+            bool canDraw = showTiles && !tracker.Blocked;
+            bool canAnimate = canDraw && (Prefs.AnimateInBackground || foregroundView);
+            // The native theme can retain its last frame through a focus handoff, but
+            // never leave a playback alias behind after foreground-only capture stops.
+            bool retainForFocus = ready && !Prefs.DiskBand && !Prefs.AnimateInBackground && (!foregroundView || tracker.FocusChanging);
             // Preserve the last frame only if the local geometry itself changed.
             bool retainForReflow = !ready && l is { Tiles.Length: > 0 } && !Paused && !Calibrating;
-            audio.Active = (canAnimate || settings != null) && !signal.Running;
-            if (signal.Running)
-            {
-                signal.Read(frame, now);
-            }
-            else if (audio.Active)
+            bool testing = signal.Read(frame, now);
+            audio.Active = (canAnimate || settings != null) && !testing;
+            if (audio.Active)
             {
                 audio.Read(frame);
             }
-
-            bool paint = canAnimate && (Debug || (frame.Presence(now, Prefs.Silence) > 0 && (Prefs.AnimateText || Prefs.AnimateBar)));
+            // Test beats, held peaks and auto-rotation never carry over into live playback.
+            testEngine = testing ? testEngine ?? new Engine() : null;
+            bool previewing = settings?.UpdateBandPreview(now) == true;
+            bool paint = canAnimate && (Debug || (frame.Presence(now, Prefs.Silence) > 0 && Prefs.HasPlaybackVisuals));
+            // A resting band follows shell events on the idle clock, not the 30/60 Hz animation loop.
+            bool resting = canDraw && !paint && !Debug && Prefs.StaticBand;
             bool mask = showTiles && Prefs.HideOtherDevices && l!.DeviceMasks.Length > 0;
             bool showVirtual = showTiles && !paint && Array.Exists(l!.Tiles, t => t.IsVirtual);
-            clock.Rate = paint ? (Debug || Prefs.LowPower ? 30 : 60) : signal.Running ? 30 : 0;
-            if (paint || mask || showVirtual)
+            clock.Rate = paint ? (Debug || Prefs.LowPower ? 30 : 60) : (testing || previewing ? 30 : 0);
+            if (paint || resting || mask || showVirtual)
             {
                 layers.Sync(l!, mask, useScreen);
-                if (paint)
+                if (paint || resting)
                 {
-                    Render(l!, now, useScreen);
-                    rendered++;
+                    Render(l!, now, useScreen, resting);
+                    if (paint) { rendered++; }
                 }
                 else
                 {
@@ -429,7 +463,7 @@ internal sealed class Program : IDisposable
         }
     }
 
-    void Render(Layout layout, long now, bool useScreen)
+    void Render(Layout layout, long now, bool useScreen, bool resting)
     {
         bool pressed = useScreen && Win.GetAsyncKeyState(1) < 0;
         var cursor = new System.Drawing.Point(int.MinValue, int.MinValue);
@@ -438,9 +472,11 @@ internal sealed class Program : IDisposable
         {
             cursor = point;
         }
+        var renderer = testEngine ?? engine;
         if (!Debug)
         {
-            engine.Step(layout, frame, Prefs, now, cursor, Prefs.ReducedMotion || !SystemParameters.ClientAreaAnimation);
+            renderer.Step(layout, frame, Prefs, now, cursor, Prefs.ReducedMotion || !SystemParameters.ClientAreaAnimation,
+                forceSilent: resting);
         }
 
         foreach (var t in layout.Tiles)
@@ -456,7 +492,7 @@ internal sealed class Program : IDisposable
             }
             else
             {
-                layers[t].Draw(t, engine[t], Prefs, useScreen: useScreen);
+                layers[t].Draw(t, renderer[t], Prefs, useScreen: useScreen);
             }
         }
     }

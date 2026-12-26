@@ -40,7 +40,7 @@ internal sealed partial class Engine
             }
             rotateTime = 0;
         }
-        master = volume.Follow(f.Audible(now) ? f.Rms : 0, p.Sensitivity, dt, now, p, new(120, 16000));
+        master = volume.Follow(f.Audible(now) ? f.Rms : 0, p.Sensitivity, dt, now, p, Band.Neutral);
         breath += (master - breath) * (1 - Math.Exp(-dt / 480));
         if (f.Beat != 0 && beat != f.Beat && now - f.Beat < 240)
         {
@@ -131,6 +131,12 @@ internal sealed partial class Engine
         bool all = CurrentMode == Mode.AllRed || prefs[i].Role == Role.Drop || p.GlobalFlash;
         bool panic = CurrentMode == Mode.Panic;
         if (!all && !panic && (!p.BeatFlash || CurrentMode != Mode.Spectrum || bands[i].Low >= 120))
+        {
+            return 0;
+        }
+
+        if (!all && !panic && p.DiskBand && prefs[i].Role == Role.Auto &&
+            (active[i].Instrument != Instrument.Kick || levels[i] < .1))
         {
             return 0;
         }

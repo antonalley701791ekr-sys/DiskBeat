@@ -18,7 +18,8 @@ internal sealed class Tracker : IDisposable
     MovePhase move;
     long moveAt;
     Point lastOrigin;
-    bool AllowBackground => Preferences.AnimateInBackground || Preferences.HideOtherDevices || Preferences.VirtualDriveCount > 0;
+    bool AllowBackground => Preferences.AnimateInBackground || Preferences.StaticBand ||
+        Preferences.HideOtherDevices || Preferences.VirtualDriveCount > 0;
     public bool Moving => move != MovePhase.None;
     public bool Blocked => Win.InMenu(target);
     nint target;

@@ -91,6 +91,10 @@ internal sealed partial class Preferences
             {
                 drive.Role = Role.Auto;
             }
+            if (!Enum.IsDefined(drive.Instrument))
+            {
+                drive.Instrument = Instrument.Auto;
+            }
         }
         foreach (var (key, c) in Calibrations.ToArray())
         {

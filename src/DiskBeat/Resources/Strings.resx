@@ -91,7 +91,7 @@
   <data name="Release" xml:space="preserve"><value>Release</value></data>
   <data name="PeakHold" xml:space="preserve"><value>Peak hold</value></data>
   <data name="Elasticity" xml:space="preserve"><value>Bounce</value></data>
-  <data name="Silence" xml:space="preserve"><value>Reset after silence</value></data>
+  <data name="Silence" xml:space="preserve"><value>Capacity reset after silence</value></data>
   <data name="AnimateBar" xml:space="preserve"><value>Animate the capacity bar</value></data>
   <data name="AnimateText" xml:space="preserve"><value>Animate free space values</value></data>
   <data name="AutoUnits" xml:space="preserve"><value>Choose units automatically (otherwise use GB)</value></data>
@@ -219,4 +219,31 @@
   <data name="OverlayError" xml:space="preserve"><value>Overlay hidden. Retrying shortly. ({0})</value></data>
   <data name="ReadError" xml:space="preserve"><value>Could not read settings. Using defaults.</value></data>
   <data name="WriteError" xml:space="preserve"><value>Could not save settings. Check your folder permissions.</value></data>
+  <data name="DriveTheme" xml:space="preserve"><value>Drive theme</value></data>
+  <data name="WindowsTheme" xml:space="preserve"><value>Windows</value></data>
+  <data name="DiskBand" xml:space="preserve"><value>Disk Band</value></data>
+  <data name="ShowInstrumentNames" xml:space="preserve"><value>Show instrument names</value></data>
+  <data name="InstrumentNamesHint" xml:space="preserve"><value>Only the displayed title changes. Drive letters and custom labels are preserved. Pausing restores the original titles.</value></data>
+  <data name="KeepBandWhenSilent" xml:space="preserve"><value>Keep Disk Band visible when music stops</value></data>
+  <data name="KeepBandHint" xml:space="preserve"><value>Keep the icons, names and bar textures still while showing actual capacity. Uncheck to restore the original appearance after silence.</value></data>
+  <data name="InstrumentAuto" xml:space="preserve"><value>Auto</value></data>
+  <data name="InstrumentKick" xml:space="preserve"><value>Kick</value></data>
+  <data name="InstrumentBass" xml:space="preserve"><value>Bass</value></data>
+  <data name="InstrumentVocal" xml:space="preserve"><value>Vocals</value></data>
+  <data name="InstrumentCymbal" xml:space="preserve"><value>Cymbals</value></data>
+  <data name="InstrumentPiano" xml:space="preserve"><value>Piano</value></data>
+  <data name="InstrumentGuitar" xml:space="preserve"><value>Electric guitar</value></data>
+  <data name="BandPreviewHint" xml:space="preserve"><value>Play music to preview all six responses. Silent previews show examples. These are estimates from the spectrum, attacks and sustain, not isolated tracks.</value></data>
+  <data name="BandTestStart" xml:space="preserve"><value>Silent rehearsal · 8 s</value></data>
+  <data name="BandTestStop" xml:space="preserve"><value>Stop rehearsal</value></data>
+  <data name="BandTestHint" xml:space="preserve"><value>Test all six responses without playing audio.</value></data>
+  <data name="BandTestLow" xml:space="preserve"><value>70 Hz: a kick attack followed by sustained bass.</value></data>
+  <data name="BandTestMixed" xml:space="preserve"><value>8500 Hz bursts over 70 Hz: cymbals join the bass.</value></data>
+  <data name="BandTestSustained" xml:space="preserve"><value>Steady 750 Hz: watch the vocal waveform.</value></data>
+  <data name="BandTestKeys" xml:space="preserve"><value>260 / 1550 Hz attacks: watch the piano keys change.</value></data>
+  <data name="BandTestBright" xml:space="preserve"><value>Bright 3100 Hz attacks: watch the electric guitar.</value></data>
+  <data name="InstrumentAssignment" xml:space="preserve"><value>Assign instruments</value></data>
+  <data name="InstrumentHint" xml:space="preserve"><value>Works with every mode. Auto frequency roles follow the instrument. Explicit bands or channels keep their audio source and only change appearance.</value></data>
+  <data name="ManageDrives" xml:space="preserve"><value>Manage drives and virtual drives</value></data>
+  <data name="BarAndText" xml:space="preserve"><value>Capacity bar and text</value></data>
 </root>

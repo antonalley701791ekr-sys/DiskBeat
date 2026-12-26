@@ -14,6 +14,9 @@ internal partial class SettingsWindow : Window
     Preferences P => host.Prefs;
     TextBlock? modeInfo, debugDetails, previewText;
     ProgressBar? previewBar;
+    BandPreview? bandPreview;
+    Button? rehearse;
+    TextBlock? rehearsalStep;
     CheckBox? debugToggle;
     int currentDrive;
     public SettingsWindow(Program app)
@@ -61,6 +64,9 @@ internal partial class SettingsWindow : Window
         meters.Clear();
         modeInfo = debugDetails = previewText = null;
         previewBar = null;
+        bandPreview = null;
+        rehearse = null;
+        rehearsalStep = null;
         debugToggle = null;
         switch (Sections.SelectedIndex)
         {
@@ -87,6 +93,7 @@ internal partial class SettingsWindow : Window
                 break;
         }
         RefreshState();
+        UpdateBandPreview(Environment.TickCount64);
         UpdateMeters(Environment.TickCount64);
     }
 
@@ -252,7 +259,42 @@ internal partial class SettingsWindow : Window
 
     void Appearance()
     {
-        LivePreview();
+        Choose(Strings.DriveTheme, [Strings.WindowsTheme, Strings.DiskBand], P.DiskBand ? 1 : 0, i =>
+        {
+            P.DiskBand = i == 1;
+            Dispatcher.InvokeAsync(Reload);
+        });
+        if (P.DiskBand)
+        {
+            Toggle(Strings.ShowInstrumentNames, P.ShowInstrumentNames, x => P.ShowInstrumentNames = x)
+                .ToolTip = Strings.InstrumentNamesHint;
+            Toggle(Strings.KeepBandWhenSilent, P.KeepBandWhenSilent, x => P.KeepBandWhenSilent = x)
+                .ToolTip = Strings.KeepBandHint;
+            bandPreview = new BandPreview();
+            Body.Children.Add(bandPreview);
+            var row = new DockPanel { Margin = new Thickness(0, 0, 0, 4) };
+            rehearse = new Button();
+            rehearse.Click += (_, _) =>
+            {
+                host.ToggleRehearsal();
+                UpdateRehearsal();
+            };
+            rehearsalStep = Label("");
+            rehearsalStep.Foreground = Muted;
+            row.Children.Add(rehearse);
+            row.Children.Add(rehearsalStep);
+            Body.Children.Add(row);
+            Note(Strings.BandPreviewHint);
+            TitleRow(Strings.InstrumentAssignment);
+            Note(Strings.InstrumentHint);
+            InstrumentAssignments();
+            Buttons((Strings.ManageDrives, () => Sections.SelectedIndex = 4));
+            TitleRow(Strings.BarAndText);
+        }
+        else
+        {
+            LivePreview();
+        }
         Toggle(Strings.AnimateBar, P.AnimateBar, x => P.AnimateBar = x);
         Toggle(Strings.AnimateText, P.AnimateText, x => P.AnimateText = x);
         Toggle(Strings.AutoUnits, P.AutoUnits, x => P.AutoUnits = x);
@@ -262,8 +304,32 @@ internal partial class SettingsWindow : Window
         Range(Strings.ColorTime, 5, 300, 5, P.ColorTime, x => P.ColorTime = x, " ms");
         Range(Strings.RedAt, 1, 49, 1, P.RedAt, x => { P.RedAt = x; if (x >= P.BlueAt) { Dispatcher.InvokeAsync(Reload); } }, "%");
         Range(Strings.BlueAt, 2, 60, 1, P.BlueAt, x => { P.BlueAt = x; if (x <= P.RedAt) { Dispatcher.InvokeAsync(Reload); } }, "%");
-        ColorField(Strings.NormalColor, P.Blue, x => P.Blue = x);
+        if (!P.DiskBand)
+        {
+            ColorField(Strings.NormalColor, P.Blue, x => P.Blue = x);
+        }
         ColorField(Strings.AlertColor, P.Red, x => P.Red = x);
+    }
+
+    void InstrumentAssignments()
+    {
+        var tiles = host.LastLayout?.Tiles ?? [];
+        var cache = new DriveCache();
+        var keys = DriveInfo.GetDrives().Select(d => d.Name[..2]).Where(k => cache.Read(k).Total > 0)
+            .Concat(Enumerable.Range(0, P.VirtualDriveCount).Select(Preferences.VirtualDriveKey));
+        int index = 0;
+        foreach (string key in keys)
+        {
+            int visible = Array.FindIndex(tiles, t => t.Letter == key);
+            bool virtualDrive = Preferences.IsVirtualDrive(key);
+            string caption = !virtualDrive ? key : $"{key}  {(visible < 0 ? Strings.VirtualDriveName : tiles[visible].Name)}";
+            var drive = P.Drives.GetValueOrDefault(key);
+            var automatic = Performance.Automatic(visible < 0 ? index : visible, drive?.Role ?? Role.Auto);
+            string[] options = [.. Labels.Instruments];
+            options[0] += " · " + options[(int)automatic];
+            Choose(caption, options, (int)(drive?.Instrument ?? Instrument.Auto), i => P.Drive(key).Instrument = (Instrument)i);
+            index++;
+        }
     }
 
     void ColorField(string name, string value, Action<string> set)
@@ -420,11 +486,36 @@ internal partial class SettingsWindow : Window
         previewText = Note(Strings.LiveHint);
     }
 
+    void UpdateRehearsal()
+    {
+        if (rehearse == null || rehearsalStep == null) { return; }
+        var stage = host.Rehearsal;
+        rehearse.Content = stage == TestStage.Off ? Strings.BandTestStart : Strings.BandTestStop;
+        rehearsalStep.Text = stage switch
+        {
+            TestStage.Low => Strings.BandTestLow,
+            TestStage.Mixed => Strings.BandTestMixed,
+            TestStage.Sustained => Strings.BandTestSustained,
+            TestStage.Keys => Strings.BandTestKeys,
+            TestStage.Bright => Strings.BandTestBright,
+            _ => Strings.BandTestHint
+        };
+    }
+
+    // The 75 ms status refresh can miss a short attack. Paint the six samples on
+    // the composition clock, even when no Explorer window is open.
+    public bool UpdateBandPreview(long now)
+    {
+        if (bandPreview == null || WindowState == WindowState.Minimized) { return false; }
+        return bandPreview.Update(host.Frame, P, now, host.Rehearsal != TestStage.Off);
+    }
+
     public void UpdateMeters(long now)
     {
         Footer.Text = $"{host.Status}    ·    {Labels.Modes[(int)host.Mode]}    ·    {string.Format(Strings.LastFps, host.LastActiveFps)}";
         Output.Text = host.Device;
         var f = host.Frame;
+        UpdateRehearsal();
         for (int i = 0; i < meters.Count; i++)
         {
             var band = Band.Auto(Math.Max(0, i - 1), 4);

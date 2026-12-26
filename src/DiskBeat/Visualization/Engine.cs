@@ -9,6 +9,8 @@ internal sealed partial class Engine
         internal bool Red;
         internal double Tint, Reveal, Level, Previous, Impulse;
         internal long NearUntil;
+        internal Instrument Instrument;
+        internal Role Role;
         internal Visual Visual;
     }
     readonly Channel[] channels = Enumerable.Range(0, 52).Select(_ => new Channel()).ToArray();
@@ -31,15 +33,17 @@ internal sealed partial class Engine
     }
     public Visual this[DriveTile t] => channels[ChannelIndex(t)].Visual;
     public Mode CurrentMode { get; private set; } = Mode.Spectrum;
-    public void Step(Layout layout, AudioFrame f, Preferences p, long now, Point cursor, bool reduced = false)
+    public void Step(Layout layout, AudioFrame f, Preferences p, long now, Point cursor, bool reduced = false,
+        bool forceSilent = false)
     {
         double dt = Math.Clamp(now - last, 1, 64);
         bool resumed = now - last > 260;
         last = now;
         count = 0;
         bool near = false, selection = false;
-        foreach (var t in layout.Tiles)
+        for (int index = 0; index < layout.Tiles.Length; index++)
         {
+            var t = layout.Tiles[index];
             var c = channels[ChannelIndex(t)];
             var d = p.Drive(t.Letter);
             c.Visual = new(t.Available, 0, 0);
@@ -64,6 +68,8 @@ internal sealed partial class Engine
                 c.NearUntil = 0;
             }
             selection |= t.Selected;
+            c.Instrument = !p.DiskBand ? Instrument.Auto : d.Instrument != Instrument.Auto
+                ? d.Instrument : Performance.Automatic(index, d.Role);
             active[count] = c;
             tiles[count] = t;
             prefs[count] = d;
@@ -76,28 +82,67 @@ internal sealed partial class Engine
             return;
         }
 
+        double presence = forceSilent ? 0 : f.Presence(now, p.Silence);
+        if (presence <= 0 && p.StaticBand)
+        {
+            // Don't run the mode, volume or beat followers for a still image. In particular,
+            // a background preview must not leave its simulated bytes or peak holds behind.
+            bool grouped = (p.AutoSwitch ? CurrentMode : p.Mode) == Mode.Conservation && count > 1;
+            for (int i = 0; i < count; i++)
+            {
+                var c = active[i];
+                var t = tiles[i];
+                if (near && (p.AllNearby || grouped)) { c.NearUntil = now + (long)p.LeaveWait; }
+                c.Reveal = c.Previous = c.Impulse = 0;
+                c.Level = t.Used;
+                c.Energy.Reset();
+                c.Red = Capacity.IsRed(t.Total, t.Available, false, p.RedAt, p.BlueAt);
+                c.Tint = c.Red ? 1 : 0;
+                if (!t.Selected && !(grouped && selection) && (c.NearUntil == 0 || c.NearUntil < now))
+                {
+                    c.Visual = new(t.Available, c.Tint, 0, new(c.Instrument, 0, 0, 0)) { AtRest = true };
+                }
+            }
+            return;
+        }
         UpdateMode(p, f, dt, now);
         bool conserve = CurrentMode == Mode.Conservation && count > 1;
-        double presence = f.Presence(now, p.Silence);
         double sum = 0, commonReveal = 1;
         for (int i = 0; i < count; i++)
         {
             var d = prefs[i];
             var c = active[i];
-            var band = bands[i] = Band.For(i, count, d);
+            // Explicit band, channel and drop assignments take precedence over
+            // instrument detection, even when an instrument skin is selected.
+            var instrument = d.Role == Role.Auto ? c.Instrument : Instrument.Auto;
+            if (c.Role != d.Role)
+            {
+                c.Role = d.Role;
+                c.Energy.Reset();
+            }
+            var band = bands[i] = d.Role switch
+            {
+                Role.Auto when instrument != Instrument.Auto => Band.ForInstrument(instrument),
+                // A chosen channel should not inherit bass boost or beat flash from its tile index.
+                Role.Left or Role.Right when p.DiskBand => Band.Neutral,
+                _ => Band.For(i, count, d)
+            };
             double raw = d.Role switch
             {
+                Role.Auto when instrument != Instrument.Auto => f.Instruments[instrument],
                 Role.Left => f.Left,
                 Role.Right => f.Right,
                 _ => f.Band(band.Low, band.High)
             };
-            if (count == 1 && d.Role == Role.Auto)
+            if (count == 1 && d.Role == Role.Auto && !p.DiskBand)
             {
                 raw = .68 * f.Rms + .54 * f.Band(20, 120);
             }
 
-            double gain = p.Sensitivity * d.Gain * (band.Low < 120 ? p.BassBoost : band.Low >= 4000 ? 1.24 : 1);
-            levels[i] = c.Energy.Follow(f.Audible(now) ? raw : 0, gain, dt, now, p, band);
+            double gain = band.Gain(p) * d.Gain;
+            bool audible = f.Audible(now);
+            levels[i] = c.Energy.Follow(audible ? raw : 0, gain, dt, now, p, band, instrument,
+                audible ? f.Rms : 0, f.Instruments.Key);
             sum += levels[i];
             if (near && (p.AllNearby || conserve))
             {
@@ -168,7 +213,13 @@ internal sealed partial class Engine
             c.Red = Capacity.IsRed(totals[i], free, c.Red, p.RedAt, p.BlueAt);
             double color = c.Red ? 1 : 0;
             c.Tint = p.SmoothColor ? c.Tint + (color - c.Tint) * (1 - Math.Exp(-dt / p.ColorTime)) : color;
-            c.Visual = new(free, c.Tint, presence * (conserve ? commonReveal : c.Reveal));
+            double visibility = presence * (conserve ? commonReveal : c.Reveal);
+            // Remove the disguise immediately; only the capacity eases back to its real value.
+            // Manual sources have no detected register. Drive their keys from that source alone.
+            int key = prefs[i].Role == Role.Auto ? c.Energy.PianoKey : Math.Min(9, (int)(levels[i] * 10));
+            var music = c.NearUntil >= now || visibility <= 0 ? default :
+                Performance.Play(c.Instrument, levels[i] * visibility * p.Intensity * prefs[i].Intensity, key, now, reduced);
+            c.Visual = new(free, c.Tint, visibility, music);
         }
     }
 }

@@ -64,6 +64,19 @@ internal static partial class Program
             Assert(!Win.IsWindowVisible(layers[tile].Handle) && virtuals.All(t => Win.IsWindowVisible(layers[t].Handle)),
                 "music stop hides only the real-drive strip");
 
+            p.DiskBand = true;
+            var idle = new Engine();
+            idle.Step(layout, new AudioFrame(), p, 1000, Point.Empty);
+            foreach (var drive in layout.Tiles)
+            {
+                layers[drive].Draw(drive, idle[drive], p, useScreen: false);
+                layers[drive].Draw(drive, idle[drive], p, useScreen: false);
+                Assert(Covers(v, layers[drive].Handle, drive.Item), "cached resting band covers real, masked and virtual drives");
+            }
+            p.DiskBand = false;
+            layers.ShowStatic(p, useScreen: false);
+            Assert(!Win.IsWindowVisible(layers[tile].Handle), "returning to Windows uncovers the original drive");
+
             nint mask = layers[virtuals[0]].Handle;
             nint unmasked = layers[virtuals[1]].Handle;
             for (int i = 0; i < 64; i++)
