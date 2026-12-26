@@ -1,4 +1,7 @@
-param([ValidateSet('x86', 'x64')][string[]]$Architectures = @('x86', 'x64'))
+param(
+    [ValidateSet('x86', 'x64')][string[]]$Architectures = @('x86', 'x64'),
+    [ValidateSet('zh-CN', 'en-US')][string]$Culture = 'zh-CN'
+)
 
 $ErrorActionPreference = 'Stop'
 Push-Location (Split-Path $PSScriptRoot -Parent)
@@ -6,14 +9,22 @@ try {
     $project = 'src/DiskBeat/DiskBeat.csproj'
     $version = ([xml](Get-Content $project -Raw)).Project.PropertyGroup.Version
     $wix = 'artifacts/.wix/wix.exe'
+    $wixVersion = '4.0.6'
     if (!(Test-Path $wix)) {
-        dotnet tool install wix --version 4.0.6 --tool-path artifacts/.wix --allow-roll-forward
+        dotnet tool install wix --version $wixVersion --tool-path artifacts/.wix --allow-roll-forward
         if ($LASTEXITCODE) { throw 'WiX tool installation failed.' }
     }
+    $ui = "WixToolset.UI.wixext/$wixVersion"
+    & $wix extension list $ui | Out-Null
+    if ($LASTEXITCODE) {
+        & $wix extension add $ui
+        if ($LASTEXITCODE) { throw 'WiX UI extension installation failed.' }
+    }
 
+    $suffix = if ($Culture -eq 'en-US') { '-en-US' } else { '' }
     foreach ($arch in $Architectures) {
         $payload = "publish/$version/win-$arch"
-        $msi = "publish/DiskBeat-$version-win-$arch.msi"
+        $msi = "publish/DiskBeat-$version-win-$arch$suffix.msi"
         $profile = 'Win' + $arch.ToUpperInvariant()
         dotnet publish $project -c Release -p:PublishProfile=$profile -o $payload
         if ($LASTEXITCODE) { throw "Publish failed: $arch" }
@@ -27,7 +38,8 @@ try {
             if ($machine -ne @{ x86 = 0x014c; x64 = 0x8664 }[$arch]) { throw "Wrong PE architecture for $arch" }
         } finally { $file.Dispose() }
 
-        & $wix build installer/DiskBeat.wxs -arch $arch -d "Version=$version" -d "Payload=$payload" -pdbtype none -out $msi
+        & $wix build installer/DiskBeat.wxs -arch $arch -ext $ui -culture $Culture -loc "installer/$Culture.wxl" `
+            -d "Version=$version" -d "Payload=$payload" -pdbtype none -out $msi
         if ($LASTEXITCODE) { throw "Installer build failed: $arch" }
         Get-FileHash $msi -Algorithm SHA256
     }

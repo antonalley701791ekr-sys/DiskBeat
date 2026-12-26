@@ -1,10 +1,37 @@
-<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs" xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
   <Package Name="DiskBeat" Manufacturer="DiskBeat" Version="$(var.Version)"
            UpgradeCode="980CBED3-23B9-47DF-A1BE-CAFB289B3B63" Scope="perUser" InstallerVersion="500">
-    <MajorUpgrade AllowSameVersionUpgrades="yes" DowngradeErrorMessage="A newer version of DiskBeat is already installed." />
+    <!-- Older packages used language 0. All UI languages and architectures upgrade the same product. -->
+    <MajorUpgrade AllowSameVersionUpgrades="yes" IgnoreLanguage="yes" Schedule="afterInstallInitialize"
+                  DowngradeErrorMessage="!(loc.NewerVersion)" />
     <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
     <Icon Id="DiskBeat.ico" SourceFile="src\DiskBeat\Resources\DiskBeat.ico" />
     <Property Id="ARPPRODUCTICON" Value="DiskBeat.ico" />
+    <Property Id="MsiLogging" Value="voicewarmup" />
+
+    <!-- Preselect the previous directory without overriding INSTALLFOLDER from the UI or msiexec. -->
+    <Property Id="INSTALLFOLDER" Secure="yes" />
+    <Property Id="PREVIOUSINSTALLFOLDER">
+      <RegistrySearch Id="PreviousPath" Root="HKCU" Key="Software\DiskBeat" Name="InstallPath" Type="raw" />
+    </Property>
+    <SetProperty Id="INSTALLFOLDER" Value="[PREVIOUSINSTALLFOLDER]" After="AppSearch" Sequence="both"
+                 Condition="PREVIOUSINSTALLFOLDER AND NOT INSTALLFOLDER" />
+    <SetProperty Id="ARPINSTALLLOCATION" Value="[INSTALLFOLDER]" After="CostFinalize" Sequence="execute" />
+
+    <ui:WixUI Id="WixUI_InstallDir" InstallDirectory="INSTALLFOLDER" />
+    <UI>
+      <!-- Skip WiX's sample EULA in both directions. The MIT license ships with the app. -->
+      <Publish Dialog="WelcomeDlg" Control="Next" Event="NewDialog" Value="InstallDirDlg" Order="2" Condition="NOT Installed" />
+      <Publish Dialog="InstallDirDlg" Control="Back" Event="NewDialog" Value="WelcomeDlg" Order="2" />
+      <!-- Capture the final path after SetTargetPath, including changes made after clicking Back. -->
+      <Publish Dialog="InstallDirDlg" Control="Next" Property="WIXUI_EXITDIALOGOPTIONALTEXT" Value="!(loc.InstalledAt)" Order="3" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchDiskBeat" Order="1"
+               Condition="NOT Installed AND WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1" />
+    </UI>
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="!(loc.Launch)" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <CustomAction Id="LaunchDiskBeat" FileRef="DiskBeatExe" ExeCommand="--settings" Return="asyncNoWait" />
+
     <StandardDirectory Id="ProgramMenuFolder" />
     <StandardDirectory Id="LocalAppDataFolder">
       <Directory Id="INSTALLFOLDER" Name="DiskBeat">
@@ -15,6 +42,7 @@
         <?endif?>
         <Component Id="App" Guid="$(var.AppGuid)">
           <File Id="DiskBeatExe" Source="$(var.Payload)\DiskBeat.exe" />
+          <File Name="DiskBeat-LICENSE.txt" Source="LICENSE" />
           <File Source="licenses\DotNet.txt" />
           <File Source="licenses\DotNet-ThirdParty.txt" />
           <File Source="licenses\NAudio.txt" />

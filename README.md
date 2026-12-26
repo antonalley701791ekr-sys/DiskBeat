@@ -38,6 +38,10 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 
 上表对应 **v1.1.3**，两种包均自带运行时，任选一种即可。升级前请先在托盘中退出旧版。可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与该版本的 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/SHA256SUMS.txt) 核对下载文件。
 
+**MSI 装到哪里了？** 在开始菜单搜索 **DiskBeat** 即可打开设置。上表的 1.1.3 安装结束后会直接关窗，默认位置是 `%LOCALAPPDATA%\DiskBeat`，可按 `Win + R` 粘贴该路径查看。
+
+**1.1.4 安装向导（源码构建）**：在「目标文件夹」输入完整路径，或点「更改」选择当前用户可写的专用目录，如 `D:\Apps\DiskBeat`。升级会预填旧位置，完成页会显示最终路径。若要换目录且已开启「登录 Windows 时启动」，请先在旧版中关闭，装好后再开启。更换目录或卸载都不会删除个人设置。
+
 1. 启动 DiskBeat，打开文件资源管理器中的「此电脑」，将视图切换到 **平铺**。
 2. 播放一首歌。默认的「音乐频谱」模式会让不同磁盘响应不同频段。
 3. 双击系统托盘里的 DiskBeat 图标打开设置。只有一块磁盘？可以添加几块虚拟磁盘，让它们分别响应鼓点、人声和高音。虚拟磁盘只用于显示，不会挂载新卷。
@@ -59,6 +63,7 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 | `Ctrl + Alt + F9` | 恢复真实容量显示并暂停 |
 | `Ctrl + Alt + F10` | 完全退出。仅关闭设置窗口会继续在托盘运行 |
 
+- **MSI 一闪而过**：先在开始菜单搜索 DiskBeat。若未安装，查看 1.1.4 失败页上的日志路径。若连向导都没出现，在安装包所在目录打开命令提示符（cmd），运行 `msiexec /i "DiskBeat-1.1.4-win-x64.msi" /L*V "%TEMP%\DiskBeat-install.log"`（替换为实际文件名）。分享报错时请遮挡用户名和个人路径。
 - **有声音但没有律动**：确认「此电脑」处于平铺视图，检查设置中的播放设备是否与播放器一致。切换耳机后可以点「重新连接」。
 - **网盘或光驱不见了**：默认会遮住部分非磁盘设备，并将磁盘排到前面。可在设置中关闭这项功能，也可以关闭自动切换平铺视图。
 - **容量条对不齐**：打开「调试与校准」，先用定位框检查位置，再手动校准。调整窗口大小或显示缩放后，等资源管理器完成布局再校准。
@@ -85,7 +90,7 @@ dotnet publish .\src\DiskBeat -c Release -p:PublishProfile=WinX86
 .\installer\build.ps1
 ```
 
-产物位于 `publish/`。安装包脚本会在首次运行时将 WiX 安装到项目的 `artifacts/.wix/`。`tools/ExplorerInspector` 是本地布局诊断工具，普通用户无需运行。
+产物位于 `publish/`。安装包脚本首次运行时会在项目内安装 WiX 和 UI 扩展，默认生成简体中文向导；用 `.\installer\build.ps1 -Culture en-US` 生成英文向导。`tools/ExplorerInspector` 是本地布局诊断工具，普通用户无需运行。
 
 ## 许可
 

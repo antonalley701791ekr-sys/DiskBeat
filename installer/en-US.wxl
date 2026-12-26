@@ -1,0 +1,10 @@
+<WixLocalization xmlns="http://wixtoolset.org/schemas/v4/wxl" Culture="en-US" Language="1033" Codepage="1252">
+  <String Id="NewerVersion" Value="A newer version of DiskBeat is already installed." />
+  <String Id="WelcomeDlgDescription" Value="Setup will install DiskBeat for your Windows account. Quit any running copy from the system tray, then click Next to choose the installation folder." />
+  <String Id="InstallDirDlgDescription" Value="Enter the full path or click Change to browse for a folder." />
+  <String Id="InstallDirDlgFolderLabel" Value="Choose a dedicated folder you can write to, such as D:\Apps\DiskBeat." />
+  <String Id="InstalledAt" Value="Installed in:&#13;&#10;[INSTALLFOLDER]&#13;&#10;&#13;&#10;You can open DiskBeat from the Start menu." />
+  <String Id="Launch" Value="Launch DiskBeat and open settings" />
+  <String Id="FatalErrorDescription1" Value="Setup could not finish. Check folder permissions and free disk space.&#13;&#10;&#13;&#10;Setup log:&#13;&#10;[MsiLogFileLocation]" />
+  <String Id="FatalErrorDescription2" Value="" />
+</WixLocalization>

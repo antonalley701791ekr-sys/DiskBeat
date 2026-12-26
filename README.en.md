@@ -39,7 +39,9 @@ There is no native ARM64 build. Earlier Windows 10 versions are unverified. Wind
 These downloads are for **v1.1.3**. Both include the .NET runtime. If you're upgrading, quit the old version from the system tray first.
 
 - **Portable:** Extract the ZIP and run `DiskBeat.exe`.
-- **Installer:** Run the MSI to install DiskBeat for your Windows account and add a Start menu shortcut.
+- **Installer:** Search for **DiskBeat** in the Start menu to open settings. The 1.1.3 MSI closes without a completion screen. Press `Win + R` and enter `%LOCALAPPDATA%\DiskBeat` to open its default folder.
+
+**1.1.4 setup wizard (built from source):** Enter a full path or click **Change** to select a dedicated folder your account can write to, such as `D:\Apps\DiskBeat`. Upgrades prefill the previous folder. The final screen shows the selected path. If you use **Start when I sign in to Windows**, turn it off in the old copy before moving, then turn it back on in the new copy. Changing folders or uninstalling keeps your settings.
 
 To verify a download, run `Get-FileHash .\DiskBeat-1.1.3-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.1.3/SHA256SUMS.txt).
 
@@ -64,6 +66,7 @@ DiskBeat has 10 modes. Assign frequency bands to individual drives, tune sensiti
 | `Ctrl + Alt + F9` | Restore the real free-space values and pause. |
 | `Ctrl + Alt + F10` | Quit DiskBeat. Closing the settings window leaves it running in the system tray. |
 
+- **The MSI closes immediately.** Search for DiskBeat in the Start menu first. If installation failed, check the log path on the 1.1.4 error screen. If the wizard never opens, run `msiexec /i "DiskBeat-1.1.4-win-x64-en-US.msi" /L*V "%TEMP%\DiskBeat-install.log"` in Command Prompt in the download folder, substituting your MSI filename. Redact usernames and personal paths before sharing errors.
 - **The music is playing but the bars aren't moving.** Confirm that **This PC** is in **Tiles** view. Under **Audio**, check that **Output device** matches the device your player uses. If you just switched headphones, click **Reconnect**.
 - **Cloud or optical drives are missing.** Under **General**, turn off **Show only disks and move them first under Devices and drives**. You can also disable the automatic switch to Tiles view.
 - **The bars don't line up.** Under **Diagnostics**, turn on the outlines to check placement, then use **Manual calibration**. After resizing the window or changing display scaling, wait for Explorer to finish rearranging the tiles before calibrating.
@@ -90,7 +93,7 @@ dotnet publish .\src\DiskBeat -c Release -p:PublishProfile=WinX86
 .\installer\build.ps1
 ```
 
-Builds go into `publish/`. On its first run, the installer script installs WiX locally in `artifacts/.wix/`. The `tools/ExplorerInspector` utility is for diagnosing Explorer layouts during development. It's not required to run DiskBeat.
+Builds go into `publish/`. The script installs WiX and its UI extension locally on first use. The default wizard is in Simplified Chinese. For an English wizard, use `.\installer\build.ps1 -Culture en-US`. The `tools/ExplorerInspector` utility is for diagnosing Explorer layouts during development. It's not required to run DiskBeat.
 
 ## License
 
