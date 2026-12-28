@@ -45,6 +45,7 @@ internal static partial class Program
     {
         CapacityEditorTests();
         QuickStartTests();
+        StartupTests();
         var defaults = new Preferences();
         Assert(defaults.AnimateInBackground && !defaults.Proximity && defaults.Language == UiLanguage.System, "new settings defaults");
         defaults.Language = (UiLanguage)99;

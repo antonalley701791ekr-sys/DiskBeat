@@ -4,6 +4,10 @@
 
 Select a version number to download its files and checksums. `1.1.1-updated` is a separate experimental build. The app still reports its version as `1.1.1`.
 
+## Unreleased
+
+- General now flags a conflicting startup entry before you click and explains how to switch copies. DiskBeat only manages the startup command for the current copy and no longer overwrites non-string values with the same name.
+
 ## [1.4.0](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.4.0) · Live diagnostics and profile protection
 
 - Select **Quick start → No movement?** to check playback, visible drives and animation independently. Get specific steps for disconnected devices, quiet audio below the noise gate, Explorer view, missing bars and paused animation. Silent tests are flagged separately from real playback.

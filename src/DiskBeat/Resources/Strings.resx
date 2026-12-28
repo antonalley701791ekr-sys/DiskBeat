@@ -34,9 +34,10 @@
   <data name="StartupAndTray" xml:space="preserve"><value>Startup and tray</value></data>
   <data name="ShowSettings" xml:space="preserve"><value>Open settings on launch</value></data>
   <data name="RunAtLogin" xml:space="preserve"><value>Start when I sign in to Windows</value></data>
-  <data name="StartupFailed" xml:space="preserve"><value>Startup setting unchanged</value></data>
-  <data name="StartupUnavailable" xml:space="preserve"><value>Windows startup settings are unavailable.</value></data>
-  <data name="StartupConflict" xml:space="preserve"><value>A different copy of DiskBeat already starts with Windows. Its entry was not changed.</value></data>
+  <data name="StartupBeforeMove" xml:space="preserve"><value>Turn this off before moving or uninstalling this copy of DiskBeat.</value></data>
+  <data name="StartupFailed" xml:space="preserve"><value>Could not change the startup entry. Reopen General to check its status.</value></data>
+  <data name="StartupUnavailable" xml:space="preserve"><value>Could not read the Windows startup entry. Reopen General to try again.</value></data>
+  <data name="StartupConflict" xml:space="preserve"><value>The DiskBeat startup entry doesn’t match this copy. Nothing was changed. If you moved DiskBeat, exit from the tray. Turn this option off in the original copy and exit it from the tray. Then reopen the new copy and turn it on.</value></data>
   <data name="EnableShortcuts" xml:space="preserve"><value>Enable global shortcuts</value></data>
   <data name="PauseShortcut" xml:space="preserve"><value>Pause or resume   Ctrl + Alt +</value></data>
   <data name="ShortcutHelp" xml:space="preserve"><value>Hold Ctrl + Alt:   F8  Show bounds     F9  Pause and restore     F10  Exit</value></data>

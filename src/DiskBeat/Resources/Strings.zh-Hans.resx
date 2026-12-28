@@ -34,9 +34,10 @@
   <data name="StartupAndTray" xml:space="preserve"><value>启动与托盘</value></data>
   <data name="ShowSettings" xml:space="preserve"><value>启动时打开设置窗口</value></data>
   <data name="RunAtLogin" xml:space="preserve"><value>登录 Windows 时启动（仅当前用户）</value></data>
-  <data name="StartupFailed" xml:space="preserve"><value>未更改启动项</value></data>
-  <data name="StartupUnavailable" xml:space="preserve"><value>Windows 启动项不可用。</value></data>
-  <data name="StartupConflict" xml:space="preserve"><value>已有其他路径的 DiskBeat 启动项，未覆盖。</value></data>
+  <data name="StartupBeforeMove" xml:space="preserve"><value>移动或卸载 DiskBeat 前，请先关闭此选项。</value></data>
+  <data name="StartupFailed" xml:space="preserve"><value>无法更改启动项。请重新打开「常规」查看当前状态。</value></data>
+  <data name="StartupUnavailable" xml:space="preserve"><value>无法读取 Windows 启动项。请重新打开「常规」再试。</value></data>
+  <data name="StartupConflict" xml:space="preserve"><value>已有的 DiskBeat 启动项与当前程序不符，未作更改。若换过目录，请从托盘退出，在原目录的 DiskBeat 中取消勾选并从托盘退出，再启动新副本勾选。</value></data>
   <data name="EnableShortcuts" xml:space="preserve"><value>启用全局快捷键</value></data>
   <data name="PauseShortcut" xml:space="preserve"><value>切换暂停   Ctrl + Alt +</value></data>
   <data name="ShortcutHelp" xml:space="preserve"><value>按住 Ctrl + Alt：  F8  定位框     F9  恢复真实并暂停     F10  完全退出</value></data>

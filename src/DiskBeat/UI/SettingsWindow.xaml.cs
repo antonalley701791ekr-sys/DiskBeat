@@ -1,4 +1,5 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Input;
@@ -119,12 +120,18 @@ internal partial class SettingsWindow : Window
     }
 
     static TextBlock Label(string text) => new() { Text = text, TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center };
-    TextBlock Note(string label)
+    static TextBlock Hint(string text)
     {
-        var t = Label(label);
+        var t = Label(text);
         t.Foreground = Muted;
         t.FontSize = 12;
         t.Margin = new Thickness(0, 2, 0, 9);
+        return t;
+    }
+
+    TextBlock Note(string label)
+    {
+        var t = Hint(label);
         Body.Children.Add(t);
         return t;
     }
@@ -173,9 +180,15 @@ internal partial class SettingsWindow : Window
         Body.Children.Add(wrap);
     }
 
+    static CheckBox CreateCheckBox(string text, bool? value) => new()
+    {
+        Content = Label(text), IsChecked = value, Margin = new Thickness(0, 6, 0, 6),
+        VerticalContentAlignment = VerticalAlignment.Center
+    };
+
     CheckBox Toggle(string text, bool value, Action<bool> set, bool persist = true)
     {
-        var c = new CheckBox { Content = Label(text), IsChecked = value, Margin = new Thickness(0, 6, 0, 6), VerticalContentAlignment = VerticalAlignment.Center };
+        var c = CreateCheckBox(text, value);
         c.Click += (_, _) => { set(c.IsChecked == true); if (persist) { host.Changed(); } };
         Body.Children.Add(c);
         return c;
@@ -205,6 +218,35 @@ internal partial class SettingsWindow : Window
         Pair(name, row, 265);
     }
 
+    internal static StackPanel StartupRow(Func<StartupState> read, Func<bool, StartupState> change)
+    {
+        var box = CreateCheckBox(Strings.RunAtLogin, null);
+        var hint = Hint("");
+        AutomationProperties.SetName(box, Strings.RunAtLogin);
+        void Refresh(bool? request = null)
+        {
+            StartupState? state;
+            try { state = request is bool enabled ? change(enabled) : read(); }
+            catch (Exception) { state = null; }
+
+            box.IsEnabled = state is StartupState.On or StartupState.Off;
+            box.IsChecked = box.IsEnabled ? state == StartupState.On : null;
+            hint.Text = state switch
+            {
+                StartupState.Off => "",
+                StartupState.On => Strings.StartupBeforeMove,
+                StartupState.Conflict => Strings.StartupConflict,
+                _ => request.HasValue ? Strings.StartupFailed : Strings.StartupUnavailable
+            };
+            hint.Visibility = hint.Text.Length == 0 ? Visibility.Collapsed : Visibility.Visible;
+            AutomationProperties.SetHelpText(box, hint.Text);
+        }
+
+        Refresh();
+        box.Click += (_, _) => { if (box.IsEnabled) { Refresh(box.IsChecked == true); } };
+        return new StackPanel { Children = { box, hint } };
+    }
+
     void General()
     {
         Choose(Strings.LanguageLabel, [Strings.SystemLanguage, "简体中文", "English"], (int)P.Language, i => P.Language = (UiLanguage)i);
@@ -216,18 +258,7 @@ internal partial class SettingsWindow : Window
         Note(Strings.ReservedDevices);
         TitleRow(Strings.StartupAndTray);
         Toggle(Strings.ShowSettings, P.ShowSettings, x => P.ShowSettings = x);
-        try
-        {
-            Toggle(Strings.RunAtLogin, StartupOption.Enabled, x =>
-            {
-                try
-                {
-                    StartupOption.Change(x);
-                }
-                catch (Exception e) { MessageBox.Show(this, e.Message, Strings.StartupFailed); Reload(); }
-            }, false);
-        }
-        catch (Exception) { Note(Strings.StartupUnavailable); }
+        Body.Children.Add(StartupRow(StartupOption.Read, StartupOption.Change));
         Toggle(Strings.EnableShortcuts, P.Shortcuts, x => { P.Shortcuts = x; Dispatcher.InvokeAsync(Reload); });
         Choose(Strings.PauseShortcut, Enumerable.Range(1, 7).Select(i => "F" + i).ToArray(), P.PauseKey - 1, i => { P.PauseKey = i + 1; Dispatcher.InvokeAsync(Reload); }, 100);
         Note(host.KeyStatus + "\n" + Strings.ShortcutHelp);

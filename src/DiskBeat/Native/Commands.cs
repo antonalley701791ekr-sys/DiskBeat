@@ -1,5 +1,4 @@
 using System.Windows.Forms;
-using Microsoft.Win32;
 namespace DiskBeat.Native;
 
 internal sealed class Commands : NativeWindow, IDisposable
@@ -89,39 +88,5 @@ internal sealed class Commands : NativeWindow, IDisposable
         }
 
         DestroyHandle();
-    }
-}
-
-// Only invoked by a deliberate change to the opt-in checkbox. Never apply a
-// startup preference read from disk or replace a different program's entry.
-internal static class StartupOption
-{
-    const string PathKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    static string Entry => "\"" + Environment.ProcessPath + "\"";
-    public static bool Enabled
-    {
-        get
-        {
-            using var key = Registry.CurrentUser.OpenSubKey(PathKey);
-            return key?.GetValue("DiskBeat") as string == Entry;
-        }
-    }
-
-    public static void Change(bool enabled)
-    {
-        using var key = Registry.CurrentUser.CreateSubKey(PathKey, true);
-        if (key.GetValue("DiskBeat") is string previous && previous != Entry)
-        {
-            throw new InvalidOperationException(Strings.StartupConflict);
-        }
-
-        if (enabled)
-        {
-            key.SetValue("DiskBeat", Entry);
-        }
-        else
-        {
-            key.DeleteValue("DiskBeat", false);
-        }
     }
 }

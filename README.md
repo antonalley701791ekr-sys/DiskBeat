@@ -32,8 +32,9 @@
 <summary>从 ZIP 换到 MSI、升级、卸载与 SHA-256 校验</summary>
 
 - **安装位置和语言**：MSI 仅为当前用户安装，默认目录是 `%LOCALAPPDATA%\DiskBeat`。可在「目标文件夹」页输入完整路径（如 `D:\Apps\DiskBeat`），或点「更改」选择可写的专用目录。下载表里的语言只决定安装向导的语言。应用首次默认跟随系统，可在 **常规 → 界面语言** 切换。
-- **从 ZIP 换到 MSI**：两者共用 `%LOCALAPPDATA%\DiskBeat\settings.json`，不用复制配置。请右键托盘图标，选择 **退出 DiskBeat**，再安装并从开始菜单启动。仅关闭设置窗口不算退出，重新打开时可能仍是旧版。请选择和 ZIP 解压位置不同的目录，避免两份程序相互覆盖。
-- **换目录或卸载**：如果已开启「登录 Windows 时启动」，先在旧版中关闭。升级向导会预填原目录；换目录后请在新版重新开启。卸载 MSI 请从 Windows 的「应用」设置操作，个人配置会保留。
+- **从 ZIP 换到 MSI**：两者共用 `%LOCALAPPDATA%\DiskBeat\settings.json`，不用复制配置。但启动项指向原来的程序。若已开启 **常规 → 登录 Windows 时启动**，先在原副本中关闭，再右键托盘图标选择 **退出 DiskBeat**。请将 MSI 安装到与 ZIP 解压位置不同的目录，从开始菜单打开新副本后再开启。
+- **换目录后提示启动项冲突？** 仅关闭设置窗口不会退出程序。请从托盘退出新副本，打开原副本，确认上述选项已勾选后取消勾选。再从托盘退出，打开新副本并开启。若已移走免安装版，可先把可信的原副本放回原目录。不要运行或删除不认识的启动项。
+- **升级或卸载 MSI**：升级向导会预填原目录。卸载前请关闭「登录 Windows 时启动」，再从 Windows 的「应用」设置卸载。个人配置会保留。
 
 可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/SHA256SUMS.txt) 核对下载文件。
 
