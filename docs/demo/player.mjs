@@ -1,3 +1,4 @@
+import { sampleBeat } from './beat.mjs';
 import { Drive } from './drive.mjs';
 import { Recording } from './recording.mjs';
 import { elapsed, example, parts, supported } from './signal.mjs';
@@ -9,8 +10,7 @@ const zhParts = ['底鼓', '贝斯', '人声', '镲片', '钢琴', '电吉他'];
 const demo = { levels: new Float32Array(6), key: 0 };
 let demoTime = 72, running = !reduced.matches, band = true;
 let recording = null, failure = '', frame = 0, last = 0, visible = true;
-const preferred = new URLSearchParams(location.search).get('lang');
-let zh = preferred === 'zh' || (preferred !== 'en' && /^zh\b/i.test(navigator.language));
+let zh = document.documentElement.lang === 'zh-Hans';
 const text = (en, cn) => zh ? cn : en;
 const copy = [...document.querySelectorAll('[data-zh]')].map(node => [node, node.textContent]);
 const images = [...document.querySelectorAll('[data-src-zh]')].map(node => [node, node.getAttribute('src'), node.alt]);
@@ -90,11 +90,13 @@ function schedule() {
 
 function update() {
   const audio = recording?.audio;
-  const label = playing() ? text('Pause', '暂停') : text('Play', '播放');
+  const label = playing() ? text('Pause', '暂停') : audio?.ended ? text('Replay', '重播') : text('Play', '播放');
   $('play').setAttribute('aria-label', label);
   $('play').title = label;
   $('symbol').setAttribute('d', playing() ? 'M4 3h4v14H4zm8 0h4v14h-4z' : 'M5 2L18 10L5 18Z');
-  const name = recording?.name ?? text('Silent demo', '无声试演');
+  // A generated Blob has no filename, unlike a File from the picker or a drop.
+  const name = recording?.name ?? (audio ? text('Sample beat', '示例节拍') : text('Silent demo', '无声试演'));
+  $('sample').hidden = !!audio;
   if ($('source').textContent !== name) $('source').textContent = name;
   $('reset').hidden = $('time').hidden = !audio;
   $('seek').hidden = !audio || !Number.isFinite(audio.duration) || audio.duration <= 0;
@@ -120,7 +122,7 @@ function reset(error = '') {
 
 function playbackError(track, error) {
   if (track !== recording) return;
-  if (error === 'format') reset(error);
+  if (error === 'format') reset(track.name ? error : 'unavailable');
   else { failure = error; update(); }
 }
 
@@ -131,11 +133,15 @@ function choose(file) {
     update();
     return;
   }
+  start(file);
+}
+
+function start(file) {
   recording?.close();
   recording = null;
   failure = '';
   try {
-    recording = new Recording(file, update, playbackError);
+    recording = new Recording(file ?? sampleBeat(), update, playbackError);
   } catch {
     reset('unavailable');
     return;
@@ -143,6 +149,9 @@ function choose(file) {
   recording.play();
   paint(0);
   update();
+  // The seek row expands the player. Reveal all six drives on a short phone,
+  // without moving a player that already fits or scrolling on resume/seek.
+  $('player').scrollIntoView({ block: 'nearest', behavior: 'instant' });
 }
 
 $('language').onclick = () => {
@@ -165,8 +174,16 @@ $('seek').oninput = event => {
   const audio = recording?.audio;
   if (audio && Number.isFinite(audio.duration)) audio.currentTime = audio.duration * event.target.valueAsNumber / 1000;
 };
-$('reset').onclick = () => { reset(); $('choose').focus(); };
-$('choose').onclick = () => $('audio-file').click();
+$('sample').onclick = () => {
+  start();
+  // The sample button leaves the tab order during playback.
+  if (recording) $('play').focus({ preventScroll: true });
+};
+$('reset').onclick = () => {
+  const next = recording?.name ? 'audio-file' : 'sample';
+  reset();
+  $(next).focus({ preventScroll: true });
+};
 $('audio-file').onchange = event => {
   const [file] = event.target.files;
   event.target.value = '';
@@ -206,3 +223,4 @@ if ('IntersectionObserver' in window) {
 window.addEventListener('pagehide', () => { visible = false; reset(); });
 window.addEventListener('pageshow', () => { visible = true; schedule(); });
 translate();
+$('preview').remove();

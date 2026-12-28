@@ -49,6 +49,7 @@
 # Build products, release archives and developer state
 **/bin/
 **/obj/
+/tests/web/node_modules/
 .vs/
 .vscode/
 .idea/

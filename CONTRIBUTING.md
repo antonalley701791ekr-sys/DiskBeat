@@ -57,7 +57,7 @@ With PowerShell 7 on Windows, build both architectures and languages, then inspe
 
 ## Browser demo · 网页试演
 
-The demo is static. No npm install or API keys are needed. From the repository root, run these checks with Node 22+ and serve the files over local HTTP (ES modules do not work over `file:`). / 试演是纯静态页面，无须安装 npm 依赖或配置密钥。在仓库根目录用 Node 22+ 检查，再通过本地 HTTP 打开，不能直接双击 HTML 文件。
+The static demo, unit tests and manual checks need no npm packages or API keys. From the repository root, run these checks with Node 22+ and serve the files over local HTTP (ES modules do not work over `file:`). / 静态试演、单元测试和手动检查都无须安装 npm 依赖或配置密钥。在仓库根目录用 Node 22+ 检查，再通过本地 HTTP 打开，不能直接双击 HTML 文件。
 
 ```sh
 node --test tests/web/*.test.mjs
@@ -66,7 +66,15 @@ python -m http.server 8000 --bind 127.0.0.1
 
 - Open [English](http://127.0.0.1:8000/docs/?lang=en) or [简体中文](http://127.0.0.1:8000/docs/?lang=zh). Check both themes at phone and desktop widths. / 检查两种语言、两种主题和手机与桌面宽度。
 - [Browser checks](http://127.0.0.1:8000/tests/web/browser.html) use a silent WAV generated in memory. Expect `PASS` in the tab title. Test again with reduced motion. / 浏览器检查使用内存生成的静音 WAV；预期标签页标题变为 `PASS`。开启「减少动态效果」后再试一次。
+- The demo starts silent. Click **Play 8s beat** for an audible sample. It should play once and drive the same analyser as a local file. / 网页初始无声。点「试听 8 秒」后应只播放一遍，与本地文件共用同一套频谱分析。桌面版的无声试演不变。
 - Use only your own audio for manual testing. Try seeking, replacing a file, and returning to the silent demo. Do not add uploads, remote playback, recording or analytics. / 手动验证请使用自己的音频，测试跳转、切歌和返回无声试演。请勿加入上传、远程播放、录音或统计脚本。
+
+To run the same automated browser checks as CI, use an installed Google Chrome. The only npm package is a test driver, not part of the site. The runner starts its own loopback server, mutes Chrome and checks keyboard and touch playback, reduced motion, file handling and recovery after a failed load. / 自动化检查与 CI 一致，需要已安装的 Google Chrome。唯一的 npm 包仅用于驱动测试，不随网页发布。脚本自行启动本地服务，静音运行，检查键盘与触屏播放、减少动态效果、文件操作及加载失败重试。
+
+```sh
+npm --prefix tests/web ci --ignore-scripts --no-audit --no-fund
+npm --prefix tests/web test
+```
 
 Regenerate the six instrument rows and small guide images on Windows with the .NET SDK and Pillow. Use a temporary output file for the full-color export. / 在 Windows 上安装 .NET SDK 和 Pillow，先将原始图标导出到临时文件，再生成网页用的六行图标和小尺寸指南图片：
 

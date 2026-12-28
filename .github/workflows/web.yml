@@ -23,3 +23,8 @@ jobs:
         run: |
           for file in docs/demo/*.mjs docs/demo/*.js; do node --check "$file"; done
           node --test tests/web/*.test.mjs
+      - name: Exercise first playback, file handling and recovery in Chrome
+        working-directory: tests/web
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm test

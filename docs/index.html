@@ -9,11 +9,11 @@
   <meta name="site-kind" content="software">
   <meta name="theme-color" content="#0f0f0f">
   <title>DiskBeat · A music visualizer for Windows File Explorer</title>
-  <meta name="description" content="Watch six drive bars react to a silent demo or music you choose on your device. Download the free, open-source Windows app for This PC.">
+  <meta name="description" content="Hear an eight-second beat or choose a local song and watch six drive bars react. Download the free, open-source Windows app for This PC.">
   <link rel="canonical" href="https://antonalley701791ekr-sys.github.io/DiskBeat/">
   <meta property="og:type" content="website">
   <meta property="og:title" content="DiskBeat · A music visualizer for Windows File Explorer">
-  <meta property="og:description" content="Try six animated drives with a song from your device. No upload, microphone or sign-in.">
+  <meta property="og:description" content="Try six animated drives with a built-in beat or your own music. No upload, microphone or sign-in.">
   <meta property="og:url" content="https://antonalley701791ekr-sys.github.io/DiskBeat/">
   <meta property="og:image" content="https://antonalley701791ekr-sys.github.io/DiskBeat/share.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -26,6 +26,7 @@
   <link rel="stylesheet" href="assets/moments/pinned-chapters/moment.css">
   <link rel="stylesheet" href="demo/player.css">
   <script src="demo/enter.js"></script>
+  <link rel="modulepreload" href="demo/player.mjs">
   <link rel="modulepreload" href="assets/moments/moments.js">
   <link rel="modulepreload" href="assets/moments/lib.js">
   <link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
@@ -57,12 +58,41 @@
         <div class="hero__text span-5">
           <p class="hero__kicker" data-zh="免费开源 · 支持 x64 和 x86">Windows · Free and open source</p>
           <h1 id="hero-h" data-enter-whole data-zh="Windows 磁盘跟着音乐跳动">A music visualizer for File Explorer</h1>
-          <p class="hero__lead" data-zh="C 盘敲鼓，D 盘弹贝斯。选首歌试试。音频不上传，实际容量不会改变。">Try six sample drives with a song. Your file stays on this device. Your disk space never changes.</p>
+          <p class="hero__lead" data-zh="C 盘敲鼓，D 盘弹贝斯。试听节拍或选自己的歌。音频不上传，实际容量不变。">Play a beat on six sample drives or pick a song. Your audio stays on this device.</p>
           <div class="btn-row">
             <a class="btn btn--primary" href="https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest" data-zh="下载 Windows 版">Download for Windows</a>
           </div>
         </div>
         <div class="hero__media span-6 start-7 app-frame" id="player" role="region" aria-label="DiskBeat demo">
+          <div id="preview">
+            <div role="status">
+              <span id="loading"><span lang="en">Loading demo…</span><span lang="zh-Hans">正在加载试演…</span></span>
+              <button type="button" id="retry" hidden><span lang="en">Reload demo</span><span lang="zh-Hans">重新加载试演</span></button>
+              <noscript>Enable JavaScript to play audio. <span lang="zh-Hans">请启用 JavaScript 试听。</span></noscript>
+            </div>
+          </div>
+          <div class="console" role="group" aria-label="Playback">
+            <button type="button" id="play" aria-controls="drives" aria-describedby="source" aria-label="Pause demo">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="symbol" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>
+            </button>
+            <div class="track">
+              <span id="source" role="status" dir="auto">Silent demo</span>
+              <span id="time" hidden></span>
+            </div>
+            <button type="button" id="sample" aria-controls="drives">
+              <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h3l5-4v14l-5-4H2z" fill="currentColor"/><path d="M13 7a4 4 0 0 1 0 6m2.5-9a8 8 0 0 1 0 12"/></svg>
+              <span data-zh="试听 8 秒">Play 8s beat</span>
+            </button>
+            <label id="choose">
+              <span data-zh="选择音频">Choose audio</span>
+              <input id="audio-file" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus,.webm">
+            </label>
+            <button type="button" id="reset" hidden aria-label="Back to silent demo">
+              <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m4 4 10 10m0-10L4 14"/></svg>
+            </button>
+            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position" hidden>
+            <p role="alert" id="error" hidden></p>
+          </div>
           <div class="toolbar">
             <strong data-zh="此电脑">This PC</strong>
             <div class="themes" role="group" aria-label="Drive theme">
@@ -71,7 +101,6 @@
             </div>
           </div>
           <ul id="drives" aria-live="off"></ul>
-          <noscript><img src="diskband-en.png" alt="Six example drive tiles"><p>Enable JavaScript to try the local player.</p></noscript>
           <template id="drive">
             <li>
               <canvas class="drive-icon" width="112" height="112" aria-hidden="true"></canvas>
@@ -81,22 +110,6 @@
               </div>
             </li>
           </template>
-          <div class="console" role="group" aria-label="Playback">
-            <button type="button" id="play" aria-controls="drives" aria-label="Pause demo">
-              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="symbol" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>
-            </button>
-            <div class="track">
-              <span id="source" role="status" dir="auto">Silent demo</span>
-              <span id="time" hidden></span>
-            </div>
-            <input id="audio-file" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus,.webm" hidden>
-            <button type="button" id="choose" data-zh="选择音频">Choose audio</button>
-            <button type="button" id="reset" hidden aria-label="Back to silent demo">
-              <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m4 4 10 10m0-10L4 14"/></svg>
-            </button>
-            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position" hidden>
-            <p role="alert" id="error" hidden></p>
-          </div>
         </div>
       </div></div>
     </section>
@@ -107,7 +120,7 @@
           <ol class="mo-pc__steps">
             <li class="mo-pc__step">
               <h3 data-zh="先看八秒试演">Try an eight-second rehearsal</h3>
-              <p><span data-zh="解压后运行 DiskBeat.exe，在「快速上手」中点「无声试演」。">Unzip and run DiskBeat.exe. Select Silent rehearsal in Quick start.</span></p>
+              <p><span data-zh="解压后运行 DiskBeat.exe，或安装后从开始菜单打开。在「快速上手」点「无声试演」。">Run DiskBeat.exe from the extracted ZIP or open DiskBeat from Start after installing. In Quick start, select Silent rehearsal.</span></p>
               <a class="mo-pc__visual" href="demo/start-en.png"><img src="demo/start-en.png" data-src-zh="demo/start-zh.png" loading="lazy" sizes="(max-width: 640px) 90vw, 48vw" srcset="demo/start-en-small.png 560w, demo/start-en.png 754w" alt="DiskBeat Quick start" data-alt-zh="DiskBeat 快速上手" width="754" height="541"></a>
             </li>
             <li class="mo-pc__step">

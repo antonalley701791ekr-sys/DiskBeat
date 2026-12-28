@@ -9,7 +9,7 @@
   <img src="docs/diskband-en.gif" alt="Six example drives respond to simulated music. The kick pulses, bass strings move and piano keys light up.">
 </picture>
 
-**[Try your own music →](https://antonalley701791ekr-sys.github.io/DiskBeat/?lang=en)** No installation needed. The browser demo approximates the spectrum on six example drives. Switch between Disk Band (above) and the [default Windows theme](#windows-theme). It plays your chosen audio locally, without uploading files or reading your drives.
+**[Try an 8-second beat in your browser →](https://antonalley701791ekr-sys.github.io/DiskBeat/?lang=en)** The demo starts silent. Click **Play 8s beat** to hear a rhythm generated on your device, or **Choose audio** to play your own song. Switch between Disk Band and the [default Windows theme](#windows-theme). The browser approximates the spectrum on six sample drives. No install, uploads or access to your drives.
 
 **Your files, drive labels and disk space stay untouched.** Press `Ctrl + Alt + F9` to pause and see real capacities. DiskBeat analyzes playback locally, without a microphone or recording.
 
