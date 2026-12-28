@@ -1,0 +1,15 @@
+name: Feature idea / 功能建议
+description: Suggest a visualization, shortcut or other improvement. / 提议新的律动效果、操作方式或其他改进。
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: What would you like to do? / 想实现什么？
+      description: Describe the situation and what currently gets in the way. / 说说具体使用场景和现在遇到的困难。
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How should it work? / 希望如何使用？
+      description: Sketches and examples help. Hide personal information. / 可以附示意图或举例，请遮挡个人信息。

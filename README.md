@@ -1,33 +1,17 @@
 # DiskBeat
 
-🌐 **简体中文** | [English](README.en.md)
+**简体中文** · [English](README.en.md) · [下载 Windows 版](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
 
-让 Windows「此电脑」里的磁盘容量条跟着音乐跳动。DiskBeat 分析扬声器或耳机正在播放的声音，把低音、人声和高频分别映射到不同磁盘上。
+**让 Windows「此电脑」里的磁盘容量条跟着音乐跳动。** C 盘敲鼓，D 盘弹贝斯，其他盘也能加入。只有一块磁盘？加几块虚拟盘就能凑齐一支乐队。
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskbeat.png">
-  <img src="docs/diskbeat.gif" alt="音乐频谱模式演示：四块示例磁盘的容量条分别随鼓点、低音、人声和高音起伏，可用空间数字同步变化。">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskband.png">
+  <img src="docs/diskband.gif" alt="六块示例磁盘响应模拟信号，鼓面弹起、贝斯琴弦振动、钢琴琴键依次亮起。">
 </picture>
 
-*音乐频谱模式演示，使用模拟信号和示例磁盘。*
+*磁盘乐队主题 · 使用模拟信号和示例磁盘。[查看默认的 Windows 外观](#windows-原生外观)。*
 
-**它只改变显示，不改变磁盘的实际容量。** 想查看真实剩余空间时，按 `Ctrl + Alt + F9` 即可暂停并恢复原样。
-
-[下载最新版](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [所有版本](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
-
-## 系统要求
-
-DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.2.0** 的兼容性说明：
-
-| 系统版本 | 下载哪个包 | 验证情况 |
-| --- | --- | --- |
-| Windows 10 22H2（64 位，内部版本 19045） | `win-x64` | 在此系统上，64 位和 32 位进程均通过了全部 12,121 项自动化检查。 |
-| Windows 10 22H2（32 位） | `win-x86` | 提供 32 位构建，尚未在 32 位 Windows 上单独实测。 |
-| Windows 11（x64，如 24H2、25H2） | `win-x64` | .NET 10 支持这些系统版本，尚未在这些版本上验证资源管理器中的显示效果。 |
-
-不确定系统版本？打开 **设置 → 系统 → 关于**，查看「系统类型」和「Windows 规格」中的版本号。
-
-不提供原生 ARM64 版本。更早的 Windows 10 版本未经验证，Windows 7、8、8.1、macOS 和 Linux 不受支持。可参阅微软的 [.NET 10 系统支持列表](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md)；运行时支持不代表 DiskBeat 已在该系统上实测。
+**不改文件、卷标或实际容量。** 按 `Ctrl + Alt + F9` 即可暂停并查看真实容量。声音只在本机分析，不用麦克风，不保存录音。
 
 ## 下载与运行
 
@@ -36,15 +20,22 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 | x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-en-US.msi) |
 | x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-en-US.msi) |
 
-**v1.2.0** 的所有包均自带运行时，任选一个即可。升级前请先在托盘中退出旧版。可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/SHA256SUMS.txt) 核对下载文件。
+多数电脑选 **x64 免安装版**，解压后运行 `DiskBeat.exe`。所有包均自带运行时。升级前请先从托盘退出旧版。
+
+1. 打开文件资源管理器中的「此电脑」，将视图切换到 **平铺**。
+2. 播放一首歌。默认的「音乐频谱」模式会让不同磁盘响应不同频段。
+3. 想看上图的乐队？双击托盘图标，打开 **外观 → 磁盘主题 → 磁盘乐队**，点「无声试演 · 8 秒」。
+
+<details>
+<summary>安装位置、升级与 SHA-256 校验</summary>
 
 **选择安装位置**：在 MSI 向导的「目标文件夹」页输入完整路径，或点「更改」选择当前用户可写的专用目录，如 `D:\Apps\DiskBeat`。默认位置是 `%LOCALAPPDATA%\DiskBeat`。完成页会显示最终路径，可直接启动 DiskBeat，以后也能从开始菜单打开。
 
 **升级时换目录**：向导会预填旧位置。如果已开启「登录 Windows 时启动」，请先在旧版中关闭，换目录装好后再开启。更换目录或卸载都不会删除个人设置。
 
-1. 启动 DiskBeat，打开文件资源管理器中的「此电脑」，将视图切换到 **平铺**。
-2. 播放一首歌。默认的「音乐频谱」模式会让不同磁盘响应不同频段。
-3. 双击系统托盘里的 DiskBeat 图标打开设置。只有一块磁盘？可以添加几块虚拟磁盘，让它们分别响应鼓点、人声和高音。虚拟磁盘只用于显示，不会挂载新卷。
+可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/SHA256SUMS.txt) 核对下载文件。
+
+</details>
 
 ## 磁盘乐队
 
@@ -52,17 +43,26 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 
 不用播放音乐也能试。点六件乐器下方的 **「无声试演 · 8 秒」**，先看底鼓敲下、贝斯持续振动，再看镲片加入。测试只在内存中运行，可以随时停止。
 
-![磁盘乐队的六种乐器图标和容量条](docs/diskband.png)
-
 **音乐停止，乐队仍在。**「音乐停止后保留乐队外观」默认开启。静音时，乐器图标、名称和容量条纹理保留，动画停下。真实盘显示实际容量，虚拟盘显示设定值。取消勾选后，静音超时会恢复原样。
 
 「显示乐器名」可独立开关。标题如「底鼓 (C:)」或「贝斯 · 工作资料 (D:)」会保留盘符和自定义卷标，不会修改真实卷标。关闭乐器名、容量条和数字动画，就只替换图标。
 
 [查看磁盘乐队设计方案：乐器造型、声音特征、动画参数与可选别名](docs/diskband.md)
 
-- 在「外观 → 分配乐器」为真实盘和虚拟盘分别选择乐器。选择「自动」时，默认按上述顺序循环分配。只有一块磁盘时，可在「磁盘」页添加虚拟盘。
+- 在「外观 → 分配乐器」为真实盘和虚拟盘分别选择乐器。选择「自动」时，默认按上述顺序循环分配。只有一块磁盘时，可在「磁盘」页添加虚拟盘。虚拟盘只用于显示，不会挂载新卷。
 - 在「磁盘」页保留「频段角色 → 自动分配」，让乐器响应频谱、起音和延音特征。手动指定频段、声道或特殊角色时，保留原有信号，乐器只改变外观。这是实时特征估算，不是音源分离，多件乐器可能同时响应。
 - 暂停 DiskBeat 或切回 Windows 主题仍可恢复原样，不会清除乐器选择。
+
+## Windows 原生外观
+
+喜欢原来的磁盘图标？保留默认的「Windows」主题和「音乐频谱」模式，只让容量条和可用空间数字跟着音乐变化。
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskbeat.png">
+  <img src="docs/diskbeat.gif" alt="音乐频谱模式演示：四块示例磁盘的容量条分别随鼓点、低音、人声和高音起伏，可用空间数字同步变化。">
+</picture>
+
+*音乐频谱模式演示，使用模拟信号和示例磁盘。*
 
 ## 试试这些模式
 
@@ -89,6 +89,24 @@ DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使�
 ## 数据与隐私
 
 DiskBeat 通过 WASAPI 回环分析播放输出，不使用麦克风。音频在内存中处理，不保存录音。设置和校准信息保存在 `%LOCALAPPDATA%\DiskBeat\settings.json`，无需上传；报告问题时请遮挡截图中的盘符名称、个人路径和设备信息。
+
+## 系统要求
+
+DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.2.0** 的兼容性说明：
+
+| 系统版本 | 下载哪个包 | 验证情况 |
+| --- | --- | --- |
+| Windows 10 22H2（64 位，内部版本 19045） | `win-x64` | 在此系统上，64 位和 32 位进程均通过了全部 12,121 项自动化检查。 |
+| Windows 10 22H2（32 位） | `win-x86` | 提供 32 位构建，尚未在 32 位 Windows 上单独实测。 |
+| Windows 11（x64，如 24H2、25H2） | `win-x64` | .NET 10 支持这些系统版本，尚未在这些版本上验证资源管理器中的显示效果。 |
+
+不确定系统版本？打开 **设置 → 系统 → 关于**，查看「系统类型」和「Windows 规格」中的版本号。
+
+不提供原生 ARM64 版本。更早的 Windows 10 版本未经验证，Windows 7、8、8.1、macOS 和 Linux 不受支持。可参阅微软的 [.NET 10 系统支持列表](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md)；运行时支持不代表 DiskBeat 已在该系统上实测。
+
+## 参与项目
+
+[报告问题或提出建议](https://github.com/antonalley701791ekr-sys/DiskBeat/issues/new/choose) · [贡献指南与 Windows 实测清单](CONTRIBUTING.md)
 
 ## 从源码构建
 

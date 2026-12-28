@@ -1,0 +1,35 @@
+name: Bug report / 问题反馈
+description: Something looks wrong, fails to install or does not react to audio. / 安装、显示或声音响应异常。
+body:
+  - type: markdown
+    attributes:
+      value: |
+        English or 中文 is welcome. This issue is public. Please remove usernames, paths, volume labels and device names from screenshots and logs. No audio or settings file is needed.
+        可以用中文或英文。内容公开，请遮挡截图和日志中的用户名、路径、卷标和设备名称。无需提供音频或设置文件。
+  - type: input
+    id: version
+    attributes:
+      label: DiskBeat version and package / 版本与安装包
+      placeholder: v1.2.0 · x64 · ZIP / MSI
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows build, display scaling and language / Windows 版本、缩放与语言
+      description: Run winver to find the build number. / 运行 winver 查看内部版本号。
+      placeholder: Windows 11 24H2 · 26100 · 150% · en-US
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps, expected result and actual result / 操作步骤、预期与实际结果
+      description: For visual issues, include the theme, mode, Explorer view and number of real and virtual drives. / 显示问题请注明主题、律动模式、资源管理器视图以及真实盘和虚拟盘数量。
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Optional diagnostics / 补充信息（可选）
+      description: Does the silent rehearsal work? Do the meters move when music plays? Include a redacted error message if available. / 无声试演能否工作？播放音乐时电平表有反应吗？有报错可附脱敏后的错误信息。

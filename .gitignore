@@ -3,6 +3,11 @@
 !/.editorconfig
 !/.gitattributes
 !/.gitignore
+!/.github/
+/.github/*
+!/.github/workflows/
+!/.github/ISSUE_TEMPLATE/
+!/CONTRIBUTING.md
 !/README.md
 !/README.en.md
 !/CHANGELOG.md
@@ -17,6 +22,8 @@
 !/docs/diskbeat-en.gif
 !/docs/diskbeat-en.png
 !/docs/diskband.md
+!/docs/diskband.gif
+!/docs/diskband-en.gif
 !/docs/diskband.png
 !/docs/diskband-en.png
 !/src/

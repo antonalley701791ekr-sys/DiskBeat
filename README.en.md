@@ -1,33 +1,17 @@
 # DiskBeat
 
-🌐 [简体中文](README.md) | **English**
+[简体中文](README.md) · **English** · [Download for Windows](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [Changelog](CHANGELOG.en.md) · [MIT](LICENSE)
 
-Turn the drive bars in Windows File Explorer into a music visualizer. Open **This PC** and play a song. One drive can follow the bass, another the vocals, and a third the treble.
+**Turn the drive bars in Windows File Explorer into a music visualizer.** A drum hits on C:, a bass string vibrates on D:, and your other drives play along. Only one drive? Add virtual ones for the rest of the band.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskbeat-en.png">
-  <img src="docs/diskbeat-en.gif" alt="Music spectrum demo: the bars and free-space values on four sample drives move to the kick drum, bass, vocals, and treble.">
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskband-en.png">
+  <img src="docs/diskband-en.gif" alt="Six example drives respond to simulated music. The kick pulses, bass strings move and piano keys light up.">
 </picture>
 
-*Music spectrum mode with simulated audio levels and sample drives.*
+*Disk Band theme · Simulated signals and example drives. [See the default Windows theme](#windows-theme).*
 
-**Only the display changes. Your actual disk space stays the same.** Press `Ctrl + Alt + F9` to pause the animation and see the real free space on each drive.
-
-[Download the latest release](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [All releases](https://github.com/antonalley701791ekr-sys/DiskBeat/releases) · [Changelog](CHANGELOG.en.md) · [MIT license](LICENSE)
-
-## System requirements
-
-DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.2.0**.
-
-| Windows version | Download | What we've tested |
-| --- | --- | --- |
-| Windows 10 22H2 (64-bit, build 19045) | `win-x64` | Both 64-bit and 32-bit processes passed all 12,121 automated checks on this system. |
-| Windows 10 22H2 (32-bit) | `win-x86` | A 32-bit build is available. We haven't tested it on a 32-bit installation of Windows. |
-| Windows 11 (x64, including 24H2 and 25H2) | `win-x64` | .NET 10 supports these versions. We haven't verified how the overlays appear in Explorer on them. |
-
-Not sure which version you have? Open **Settings → System → About**. Check **System type** and the **Version** under **Windows specifications**.
-
-There is no native ARM64 build. Earlier Windows 10 versions are unverified. Windows 7, 8, 8.1, macOS, and Linux are not supported. Microsoft's [.NET 10 supported OS list](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md) covers the runtime, not DiskBeat's integration with Explorer.
+**Your files, drive labels and disk space stay untouched.** Press `Ctrl + Alt + F9` to pause and see real capacities. DiskBeat analyzes playback locally, without a microphone or recording.
 
 ## Download and run
 
@@ -36,7 +20,14 @@ There is no native ARM64 build. Earlier Windows 10 versions are unverified. Wind
 | x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x64.msi) |
 | x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/DiskBeat-1.2.0-win-x86.msi) |
 
-All **v1.2.0** packages include the .NET runtime. Choose one. Before upgrading, quit the old version from the system tray.
+On most PCs, choose the **x64 portable ZIP**, extract it and run `DiskBeat.exe`. All packages include the runtime. Quit the old version from the tray before upgrading.
+
+1. In File Explorer, open **This PC** and select **View → Tiles**.
+2. Play music through your speakers or headphones. In the default **Music spectrum** mode, each drive responds to a different frequency band.
+3. For the band shown above, double-click the tray icon. Choose **Appearance → Drive theme → Disk Band** and click **Silent rehearsal · 8 s**.
+
+<details>
+<summary>Installer options, upgrades and SHA-256 verification</summary>
 
 - **Portable:** Extract the ZIP and run `DiskBeat.exe`.
 - **Installer:** Enter a full path or click **Change** to choose a dedicated folder your account can write to, such as `D:\Apps\DiskBeat`. The default is `%LOCALAPPDATA%\DiskBeat`. The final screen shows the selected folder and lets you launch DiskBeat. You can also open it from the Start menu.
@@ -45,9 +36,7 @@ Upgrades prefill the previous folder. If you use **Start when I sign in to Windo
 
 To verify a download, run `Get-FileHash .\DiskBeat-1.2.0-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.2.0/SHA256SUMS.txt).
 
-1. Start DiskBeat. In File Explorer, open **This PC** and select **View → Tiles**.
-2. Play music through your speakers or headphones. In the default **Music spectrum** mode, each drive responds to a different frequency band.
-3. Double-click the DiskBeat icon in the system tray to open settings. If you have only one drive, add virtual drives to show more frequency bands. They appear only on screen and never mount new volumes.
+</details>
 
 ## Disk Band
 
@@ -55,17 +44,26 @@ Choose **Settings → Appearance → Drive theme → Disk Band**. Play music to 
 
 No music playing? Select **Silent rehearsal · 8 s** below the six instruments. Watch the kick strike, the bass sustain and the cymbals join in. The test runs in memory and can be stopped at any time.
 
-![Disk Band icons and capacity bars for all six instruments](docs/diskband-en.png)
-
 **The band stays visible when the music stops.** By default, the icons, names and bar textures remain still. Real drives show their actual capacity; virtual drives show their configured values. Uncheck **Keep Disk Band visible when music stops** to restore the original appearance after silence.
 
 **Show instrument names** is independent. Titles such as “Kick (C:)” and “Bass · Work (D:)” keep the letter and any custom label without renaming a drive. Turn off names, bar animation and text animation for an icons-only view.
 
 [Disk Band design notes: artwork, audio features, animation and display aliases (Chinese)](docs/diskband.md)
 
-- In **Appearance → Assign instruments**, pick a part for each physical or virtual drive. Auto cycles through the lineup above. To fill out the band, add virtual drives under **Drives**.
+- In **Appearance → Assign instruments**, pick a part for each physical or virtual drive. Auto cycles through the lineup above. To fill out the band, add virtual drives under **Drives**. They never mount new volumes.
 - Leave the frequency role on Auto to follow spectral energy, attack and sustain. Explicit bands, channels and special roles retain their existing signal and change only their look. These are real-time estimates, not isolated stems. Several instruments may respond together.
 - Pausing DiskBeat or switching back to Windows restores the original appearance without clearing your assignments.
+
+## Windows theme
+
+Prefer the original drive icons? Keep the default **Windows** theme and **Music spectrum** mode. The bars and free-space values move with the music.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="docs/diskbeat-en.png">
+  <img src="docs/diskbeat-en.gif" alt="Music spectrum demo: the bars and free-space values on four sample drives move to the kick drum, bass, vocals, and treble.">
+</picture>
+
+*Music spectrum mode with simulated audio levels and sample drives.*
 
 ## Modes to try
 
@@ -92,6 +90,24 @@ DiskBeat has 10 modes. Assign frequency bands to individual drives, tune sensiti
 ## Data and privacy
 
 DiskBeat analyzes playback through WASAPI loopback, not your microphone. It processes audio in memory and does not save recordings. Settings and calibration data stay in `%LOCALAPPDATA%\DiskBeat\settings.json`. You don't need to upload that file when reporting an issue. Hide drive labels, personal paths, and device details in any screenshots you share.
+
+## System requirements
+
+DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.2.0**.
+
+| Windows version | Download | What we've tested |
+| --- | --- | --- |
+| Windows 10 22H2 (64-bit, build 19045) | `win-x64` | Both 64-bit and 32-bit processes passed all 12,121 automated checks on this system. |
+| Windows 10 22H2 (32-bit) | `win-x86` | A 32-bit build is available. We haven't tested it on a 32-bit installation of Windows. |
+| Windows 11 (x64, including 24H2 and 25H2) | `win-x64` | .NET 10 supports these versions. We haven't verified how the overlays appear in Explorer on them. |
+
+Not sure which version you have? Open **Settings → System → About**. Check **System type** and the **Version** under **Windows specifications**.
+
+There is no native ARM64 build. Earlier Windows 10 versions are unverified. Windows 7, 8, 8.1, macOS, and Linux are not supported. Microsoft's [.NET 10 supported OS list](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md) covers the runtime, not DiskBeat's integration with Explorer.
+
+## Help improve DiskBeat
+
+[Report a problem or suggest a feature](https://github.com/antonalley701791ekr-sys/DiskBeat/issues/new/choose) · [Contributing and Windows test checklist](CONTRIBUTING.md#english)
 
 ## Build from source
 
