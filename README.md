@@ -17,8 +17,8 @@
 
 | Windows 架构 | 免安装版（解压后运行 `DiskBeat.exe`） | MSI 安装版（当前用户，含开始菜单快捷方式） |
 | --- | --- | --- |
-| x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x64-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x64.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x64-en-US.msi) |
-| x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x86-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x86.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x86-en-US.msi) |
+| x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-en-US.msi) |
+| x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-en-US.msi) |
 
 多数电脑选 **x64 免安装版**，解压后运行 `DiskBeat.exe`。所有包均自带运行时。升级前请先从托盘退出旧版。
 
@@ -35,7 +35,7 @@
 
 **升级时换目录**：向导会预填旧位置。如果已开启「登录 Windows 时启动」，请先在旧版中关闭，换目录装好后再开启。更换目录或卸载都不会删除个人设置。
 
-可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/SHA256SUMS.txt) 核对下载文件。
+可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/SHA256SUMS.txt) 核对下载文件。
 
 </details>
 
@@ -83,10 +83,13 @@
 | `Ctrl + Alt + F9` | 恢复真实容量显示并暂停 |
 | `Ctrl + Alt + F10` | 完全退出。仅关闭设置窗口会继续在托盘运行 |
 
-- **MSI 一闪而过**：先在开始菜单搜索 DiskBeat。若未安装，查看安装失败页上的日志路径。若连向导都没出现，在安装包所在目录打开命令提示符（cmd），运行 `msiexec /i "DiskBeat-1.3.0-win-x64.msi" /L*V "%TEMP%\DiskBeat-install.log"`（替换为实际文件名）。分享报错时请遮挡用户名和个人路径。
-- **有声音但没有律动**：确认「此电脑」处于平铺视图，检查设置中的播放设备是否与播放器一致。切换耳机后可以点「重新连接」。
+- **MSI 一闪而过**：先在开始菜单搜索 DiskBeat。若未安装，查看安装失败页上的日志路径。若连向导都没出现，在安装包所在目录打开命令提示符（cmd），运行 `msiexec /i "DiskBeat-1.4.0-win-x64.msi" /L*V "%TEMP%\DiskBeat-install.log"`（替换为实际文件名）。分享报错时请遮挡用户名和个人路径。
+- **有声音但没有律动**：点 **快速上手 → 没有律动？**，或直接打开 **调试与校准**。对照「音频」「此电脑」「律动」三行提示操作。如果声音低于噪声门，去「音频」调低噪声门；如果没有信号，核对播放设备。切换耳机后可点「重新连接」。
+- **配置暂时只读**：启动时如果配置文件被占用或无法读取，本次调整只在内存中生效，不会用默认值覆盖原文件。请解除占用或检查权限，从托盘退出后重新启动。
 - **网盘或光驱不见了**：如果从旧版升级，请到「常规」取消勾选「隐藏网盘、光驱等设备，将磁盘排到最前面」。
 - **容量条对不齐**：打开「调试与校准」，先用定位框检查位置，再手动校准。调整窗口大小或显示缩放后，等资源管理器完成布局再校准。
+
+仍有问题？复现时点 **调试与校准 → 预览反馈摘要**。核对后可点 **复制摘要**，自行粘贴到[问题反馈](https://github.com/antonalley701791ekr-sys/DiskBeat/issues/new?template=bug.yml)里。摘要不含盘符、卷标、容量、设备名或个人路径，不会自动发送。预览时的内容会保持不变，需要更新时点「刷新摘要」。
 
 ## 数据与隐私
 
@@ -94,11 +97,11 @@ DiskBeat 通过 WASAPI 回环分析播放输出，不使用麦克风。音频在
 
 ## 系统要求
 
-DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.3.0** 的兼容性说明：
+DiskBeat 需要 Windows 自带的文件资源管理器，且「此电脑」使用 **平铺** 视图。以下是 **v1.4.0** 的兼容性说明：
 
 | 系统版本 | 下载哪个包 | 验证情况 |
 | --- | --- | --- |
-| Windows 10 22H2（64 位，内部版本 19045） | `win-x64` | 在此系统上，64 位和 32 位进程均通过了全部 12,155 项自动化检查。 |
+| Windows 10 22H2（64 位，内部版本 19045） | `win-x64` | 在此系统上，64 位和 32 位进程均通过了全部 12,200 项自动化检查。 |
 | Windows 10 22H2（32 位） | `win-x86` | 提供 32 位构建，尚未在 32 位 Windows 上单独实测。 |
 | Windows 11（x64，如 24H2、25H2） | `win-x64` | .NET 10 支持这些系统版本，尚未在这些版本上验证资源管理器中的显示效果。 |
 
@@ -132,7 +135,7 @@ dotnet publish .\src\DiskBeat -c Release -p:PublishProfile=WinX86
 
 产物位于 `publish/`。安装包脚本首次运行时会在项目内安装 WiX 和 UI 扩展，默认生成简体中文向导；用 `.\installer\build.ps1 -Culture en-US` 生成英文向导。`tools/ExplorerInspector` 是本地布局诊断工具，普通用户无需运行。
 
-要生成全套发行包，请在干净的 Git 工作区用 PowerShell 7 运行 `pwsh -File .\installer\package.ps1`。脚本核对程序内的提交号、架构和包内文件后，将 6 个包和 SHA-256 校验文件写入 `publish/<版本号>/release/`，不会自动上传。
+要生成全套发行包，请在干净的 Git 工作区用 PowerShell 7 运行 `pwsh -File .\installer\package.ps1`。脚本核对程序内的提交号、架构、包内文件和两份 README 的下载链接后，将 6 个包和 SHA-256 校验文件写入 `publish/<版本号>/release/`，不会自动上传。
 
 ## 许可
 

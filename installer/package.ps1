@@ -69,6 +69,15 @@ try {
     if ($LASTEXITCODE -or $changes -or $head -ne $commit) { throw 'Source changed during packaging.' }
     $packages = Get-ChildItem -LiteralPath $stage -File | Sort-Object Name
     if ($packages.Count -ne 6) { throw 'Expected exactly six packages.' }
+    # The public download tables must match the actual ZIPs, localized MSIs and manifest.
+    $download = "https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v$version"
+    foreach ($readme in 'README.md','README.en.md') {
+        $text = Get-Content -LiteralPath $readme -Raw
+        foreach ($asset in ($packages.Name + 'SHA256SUMS.txt')) {
+            if (!$text.Contains("]($download/$asset)")) { throw "Missing download in ${readme}: $asset" }
+        }
+    }
+    Write-Host 'Verified both README download tables against the release files.'
     $sums = foreach ($file in $packages) {
         "{0}  {1}" -f (Get-FileHash -LiteralPath $file.FullName).Hash.ToLowerInvariant(), $file.Name
     }

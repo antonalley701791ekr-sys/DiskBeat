@@ -9,7 +9,7 @@
 1. 在「此电脑」选择平铺视图，用 Windows 原生主题播放音乐，确认容量条、文字与盘符对齐。
 2. 在「外观」切换到「磁盘乐队」，运行 8 秒无声试演，确认六件乐器都有反应。试演不应从扬声器发声。
 3. 拖动、缩放窗口，切换显示器或选中磁盘，再按 `Ctrl + Alt + F9`。确认暂停后看到的是原始磁盘信息。最后从托盘退出。
-4. 反馈时请写明 DiskBeat 版本、Windows 内部版本号（`winver`）、界面语言、显示缩放和复现步骤。**不要上传录音、完整设置或含个人信息的截图及日志。**
+4. 复现时在「调试与校准」点「预览反馈摘要」，确认内容后可复制到 Issue。请补充安装包类型和复现步骤。无法启动时，手动填写版本、Windows 内部版本号（`winver`）、界面语言和显示缩放。**不要上传录音、完整设置或含个人信息的截图及日志。**
 
 提交代码前，在 Windows 上安装 .NET 10 SDK，运行下方命令。测试是独立的控制台程序，不是 `dotnet test`。修复问题请补回归测试，界面文字请同步更新两种语言的资源。PR 中说明改动、如何验证、还有哪些场景未测。不要提交打包产物或本机配置。
 
@@ -20,7 +20,7 @@ You can help without writing code. Reports from different **Windows builds, disp
 1. Open **This PC → Tiles**. Play music with the Windows theme and check that the bars, labels and drive letters line up.
 2. Switch to **Appearance → Disk Band**. Run the eight-second silent rehearsal. Check that all six instruments respond and no sound plays through your speakers.
 3. Move and resize Explorer, switch monitors or select a drive. Press `Ctrl + Alt + F9` and check that the original drive information returns. Quit from the tray.
-4. Include the DiskBeat version, Windows build (`winver`), UI language, scaling and steps to reproduce. **Do not upload recordings, full settings or unredacted screenshots and logs.**
+4. While reproducing the problem, select **Diagnostics → Preview report**. Review the text before copying it into an issue. Include the package type and steps to reproduce. If DiskBeat won't start, enter the version, Windows build (`winver`), language and display scale manually. **Do not upload recordings, full settings or unredacted screenshots and logs.**
 
 For a code change, install the .NET 10 SDK on Windows. The test suite is a console program, not a `dotnet test` project. Include regression checks for fixes and update both resource files for UI changes. Describe what changed, how you verified it and what remains untested. Leave build products and local settings out of your PR.
 
@@ -39,6 +39,10 @@ dotnet publish .\tests\DiskBeat.Tests -c Release -r win-x86 --self-contained tru
 ```
 
 Look for `PASS` and the process bitness. These offline checks use synthetic signals and off-screen rendering. They do not verify a live Explorer window. / 检查末行的 `PASS` 与进程位数。离线测试使用模拟信号与离屏绘制，不能替代真实资源管理器实测。
+
+Optional hardware test: with a working playback device, run `dotnet run --project tests/DiskBeat.Tests -c Release --no-build -- --reconnect`. It opens the default output, requests a nonexistent endpoint and verifies recovery. It does not change the Windows default or save audio. / 可选硬件测试：有可用播放设备时运行上述 `--reconnect` 命令，验证默认输出、无效设备和恢复连接。不会修改 Windows 默认设备或保存音频。
+
+When editing diagnostics, keep reports limited to typed status values and counts. Never include raw device or drive information. The clipboard must receive exactly what the user reviewed. / 调整诊断功能时，摘要只允许包含预定的技术字段和计数，不能包含设备和磁盘原始信息。复制内容必须与已预览的文本一致。
 
 ## Browser demo · 网页试演
 

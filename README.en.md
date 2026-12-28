@@ -17,8 +17,8 @@
 
 | Windows architecture | Portable ZIP | MSI installer |
 | --- | --- | --- |
-| x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x64-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x64-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x64.msi) |
-| x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x86-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x86-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/DiskBeat-1.3.0-win-x86.msi) |
+| x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64.msi) |
+| x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86.msi) |
 
 On most PCs, choose the **x64 portable ZIP**, extract it and run `DiskBeat.exe`. All packages include the runtime. Quit the old version from the tray before upgrading.
 
@@ -36,7 +36,7 @@ New profiles leave Explorer's view and device order alone. Automatic Tiles view 
 
 Upgrades prefill the previous folder. If you use **Start when I sign in to Windows**, turn it off in the old copy before moving to a different folder, then turn it back on in the new copy. Changing folders or uninstalling keeps your settings.
 
-To verify a download, run `Get-FileHash .\DiskBeat-1.3.0-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.3.0/SHA256SUMS.txt).
+To verify a download, run `Get-FileHash .\DiskBeat-1.4.0-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/SHA256SUMS.txt).
 
 </details>
 
@@ -84,10 +84,13 @@ DiskBeat has 10 modes. Assign frequency bands to individual drives, tune sensiti
 | `Ctrl + Alt + F9` | Restore the real free-space values and pause. |
 | `Ctrl + Alt + F10` | Quit DiskBeat. Closing the settings window leaves it running in the system tray. |
 
-- **The MSI closes immediately.** Search for DiskBeat in the Start menu first. If installation failed, check the log path on the installer error screen. If the wizard never opens, run `msiexec /i "DiskBeat-1.3.0-win-x64-en-US.msi" /L*V "%TEMP%\DiskBeat-install.log"` in Command Prompt in the download folder, substituting your MSI filename. Redact usernames and personal paths before sharing errors.
-- **The music is playing but the bars aren't moving.** Confirm that **This PC** is in **Tiles** view. Under **Audio**, check that **Output device** matches the device your player uses. If you just switched headphones, click **Reconnect**.
+- **The MSI closes immediately.** Search for DiskBeat in the Start menu first. If installation failed, check the log path on the installer error screen. If the wizard never opens, run `msiexec /i "DiskBeat-1.4.0-win-x64-en-US.msi" /L*V "%TEMP%\DiskBeat-install.log"` in Command Prompt in the download folder, substituting your MSI filename. Redact usernames and personal paths before sharing errors.
+- **The music is playing but the bars aren't moving.** Select **Quick start → No movement?** or open **Diagnostics**. Check the Audio, This PC and Animation rows. If the signal is below the noise gate, lower **Noise gate** under **Audio**. If there's no signal, check the output device. After switching headphones, try **Reconnect**.
+- **Settings are temporarily read-only.** If your profile was locked or inaccessible at startup, changes stay in memory so defaults cannot overwrite it. Restore access, quit DiskBeat from the tray and restart it.
 - **Cloud or optical drives are missing.** Under **General**, turn off **Show only disks and move them first under Devices and drives**. You can also disable the automatic switch to Tiles view.
 - **The bars don't line up.** Under **Diagnostics**, turn on the outlines to check placement, then use **Manual calibration**. After resizing the window or changing display scaling, wait for Explorer to finish rearranging the tiles before calibrating.
+
+Still stuck? Reproduce the problem and choose **Diagnostics → Preview report**. Review the text, then use **Copy report** to paste it into a [bug report](https://github.com/antonalley701791ekr-sys/DiskBeat/issues/new?template=bug.yml) yourself. It omits drive letters, labels, capacities, device names and personal paths. Nothing is sent automatically. The preview stays fixed until you select **Refresh snapshot** or reopen it.
 
 ## Data and privacy
 
@@ -95,11 +98,11 @@ DiskBeat analyzes playback through WASAPI loopback, not your microphone. It proc
 
 ## System requirements
 
-DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.3.0**.
+DiskBeat needs Windows File Explorer with **This PC** in **Tiles** view. The following notes apply to **v1.4.0**.
 
 | Windows version | Download | What we've tested |
 | --- | --- | --- |
-| Windows 10 22H2 (64-bit, build 19045) | `win-x64` | Both 64-bit and 32-bit processes passed all 12,155 automated checks on this system. |
+| Windows 10 22H2 (64-bit, build 19045) | `win-x64` | Both 64-bit and 32-bit processes passed all 12,200 automated checks on this system. |
 | Windows 10 22H2 (32-bit) | `win-x86` | A 32-bit build is available. We haven't tested it on a 32-bit installation of Windows. |
 | Windows 11 (x64, including 24H2 and 25H2) | `win-x64` | .NET 10 supports these versions. We haven't verified how the overlays appear in Explorer on them. |
 
@@ -133,7 +136,7 @@ dotnet publish .\src\DiskBeat -c Release -p:PublishProfile=WinX86
 
 Builds go into `publish/`. The script installs WiX and its UI extension locally on first use. The default wizard is in Simplified Chinese. For an English wizard, use `.\installer\build.ps1 -Culture en-US`. The `tools/ExplorerInspector` utility is for diagnosing Explorer layouts during development. It's not required to run DiskBeat.
 
-To build all six packages from a clean checkout, run `pwsh -File .\installer\package.ps1` in PowerShell 7. It checks the embedded Git revision, architecture and contents, then writes the packages and SHA-256 manifest to `publish/<version>/release/`. It does not upload anything.
+To build all six packages from a clean checkout, run `pwsh -File .\installer\package.ps1` in PowerShell 7. It checks the embedded Git revision, architecture, contents and download links in both READMEs, then writes the packages and SHA-256 manifest to `publish/<version>/release/`. It does not upload anything.
 
 ## License
 

@@ -4,6 +4,12 @@
 
 Select a version number to download its files and checksums. `1.1.1-updated` is a separate experimental build. The app still reports its version as `1.1.1`.
 
+## [1.4.0](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.4.0) · Live diagnostics and profile protection
+
+- Select **Quick start → No movement?** to check playback, visible drives and animation independently. Get specific steps for disconnected devices, quiet audio below the noise gate, Explorer view, missing bars and paused animation. Silent tests are flagged separately from real playback.
+- Preview, refresh and copy a report in **Diagnostics**. Only the reviewed text is copied, without device names, drive letters, volume labels, capacities or paths. Nothing is submitted automatically. If the clipboard is busy, the text stays selected for manual copying.
+- Fixed a case where autosave could replace a profile after a startup file lock cleared. When the profile is unreadable, changes stay in memory. Restore file access and restart to load the original settings.
+
 ## [1.3.0](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.3.0) · Quick start and on-demand audio
 
 - New installations open **Quick start** instead of starting invisibly in the tray. Try all six instruments for eight seconds without a song or an Explorer window. The preview never replaces live audio in Explorer.

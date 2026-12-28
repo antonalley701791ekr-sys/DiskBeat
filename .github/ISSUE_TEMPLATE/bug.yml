@@ -10,22 +10,25 @@ body:
     id: version
     attributes:
       label: DiskBeat version and package / 版本与安装包
-      placeholder: v1.2.0 · x64 · ZIP / MSI
+      placeholder: v1.4.0 · x64 · ZIP / MSI
     validations:
       required: true
-  - type: input
+  - type: textarea
     id: windows
     attributes:
-      label: Windows build, display scaling and language / Windows 版本、缩放与语言
-      description: Run winver to find the build number. / 运行 winver 查看内部版本号。
+      label: Diagnostics report or Windows details / 反馈摘要或 Windows 环境
+      description: |
+        While the problem is visible, choose Diagnostics → Preview report. Review it, then copy and paste the text here. If you prefer, or the app won't start, enter the Windows build (winver), display scale and UI language instead.
+        复现问题时，在「调试与校准」中点「预览反馈摘要」，核对后可复制粘贴到这里。也可手动填写 Windows 内部版本号（winver）、显示缩放和界面语言，无法启动时同样适用。
       placeholder: Windows 11 24H2 · 26100 · 150% · en-US
+      render: text
     validations:
       required: true
   - type: textarea
     id: repro
     attributes:
       label: Steps, expected result and actual result / 操作步骤、预期与实际结果
-      description: For visual issues, include the theme, mode, Explorer view and number of real and virtual drives. / 显示问题请注明主题、律动模式、资源管理器视图以及真实盘和虚拟盘数量。
+      description: If not in the report, include the theme, mode, Explorer view and number of real and virtual drives for visual issues. / 显示问题如未附摘要，请注明主题、律动模式、资源管理器视图以及真实盘和虚拟盘数量。
     validations:
       required: true
   - type: textarea
