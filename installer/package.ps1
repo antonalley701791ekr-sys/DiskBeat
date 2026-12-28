@@ -64,6 +64,7 @@ try {
         Write-Host "Verified $arch ZIP and both MSI payloads at $commit"
     }
 
+    & "$PSScriptRoot/test-msi.ps1" -Directory $stage
     $head = git rev-parse --verify HEAD
     $changes = git status --porcelain
     if ($LASTEXITCODE -or $changes -or $head -ne $commit) { throw 'Source changed during packaging.' }

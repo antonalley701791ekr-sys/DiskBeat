@@ -1,0 +1,45 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main]
+    paths: &installer-paths
+      - '.github/workflows/installer.yml'
+      - 'installer/**'
+      - 'Directory.Build.props'
+      - 'src/DiskBeat/DiskBeat.csproj'
+      - 'src/DiskBeat/Properties/PublishProfiles/**'
+      - 'licenses/**'
+      - 'LICENSE'
+  pull_request:
+    paths: *installer-paths
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: installer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lifecycle:
+    name: Install, relocate, upgrade and uninstall
+    runs-on: windows-2025
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: 10.0.x
+      - name: Build both architectures and both installer languages
+        run: ./installer/build.ps1 -Culture zh-CN,en-US
+      - name: Exercise per-user setup on this disposable runner
+        env:
+          DISKBEAT_RUNNER: ${{ runner.environment }}
+        run: ./installer/test-msi.ps1 -HostedLifecycle
