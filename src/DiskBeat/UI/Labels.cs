@@ -1,14 +1,26 @@
 using System.Globalization;
 namespace DiskBeat.UI;
 
+internal enum SettingsPage { QuickStart, General, Audio, Motion, Appearance, Drives, Effects, Diagnostics }
+
 internal static class Labels
 {
     public static string[] Modes { get; private set; } = [];
     public static string[] Descriptions { get; private set; } = [];
     public static string[] Roles { get; private set; } = [];
     public static string[] Instruments { get; private set; } = [];
-    public static string[] Pages => [Strings.PageGeneral, Strings.PageAudio, Strings.PageMotion, Strings.PageAppearance,
+    public static string[] Pages => [Strings.PageQuickStart, Strings.PageGeneral, Strings.PageAudio, Strings.PageMotion, Strings.PageAppearance,
         Strings.PageDrives, Strings.PageEffects, Strings.PageDiagnostics];
+
+    public static string RehearsalHint(TestStage stage) => stage switch
+    {
+        TestStage.Low => Strings.BandTestLow,
+        TestStage.Mixed => Strings.BandTestMixed,
+        TestStage.Sustained => Strings.BandTestSustained,
+        TestStage.Keys => Strings.BandTestKeys,
+        TestStage.Bright => Strings.BandTestBright,
+        _ => Strings.BandTestHint
+    };
 
     public static bool Apply(UiLanguage language)
     {

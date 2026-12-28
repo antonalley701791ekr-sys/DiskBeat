@@ -4,6 +4,13 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="PageQuickStart" xml:space="preserve"><value>Quick start</value></data>
+  <data name="QuickPreview" xml:space="preserve"><value>Disk Band preview</value></data>
+  <data name="QuickDemoHint" xml:space="preserve"><value>Try all six instruments here. No sound plays and Explorer stays live.</value></data>
+  <data name="QuickListen" xml:space="preserve"><value>Play music and open This PC in Tiles view. Each drive follows a different part.</value></data>
+  <data name="QuickTray" xml:space="preserve"><value>Closing this window keeps DiskBeat in the tray. Double-click its icon to return.</value></data>
+  <data name="QuickVirtual" xml:space="preserve"><value>Virtual drives</value></data>
+  <data name="QuickCustomize" xml:space="preserve"><value>Customize appearance</value></data>
   <data name="PageGeneral" xml:space="preserve"><value>General</value></data>
   <data name="PageAudio" xml:space="preserve"><value>Audio</value></data>
   <data name="PageMotion" xml:space="preserve"><value>Motion</value></data>
@@ -66,6 +73,8 @@
   <data name="DeviceUnavailable" xml:space="preserve"><value>Selected device unavailable</value></data>
   <data name="OutputDevice" xml:space="preserve"><value>Output device</value></data>
   <data name="DefaultOutput" xml:space="preserve"><value>System default output</value></data>
+  <data name="AudioIdle" xml:space="preserve"><value>Audio analysis is idle</value></data>
+  <data name="ChooseTiles" xml:space="preserve"><value>This PC is open. Choose View → Tiles.</value></data>
   <data name="Connecting" xml:space="preserve"><value>Connecting to default output…</value></data>
   <data name="WaitingForOutput" xml:space="preserve"><value>Waiting for an output device</value></data>
   <data name="AudioHint" xml:space="preserve"><value>Only playback audio is analyzed, never the microphone. Audio stays in memory.</value></data>

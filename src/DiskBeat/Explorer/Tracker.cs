@@ -25,6 +25,7 @@ internal sealed class Tracker : IDisposable
     nint target;
     Layout? physical;
     public Layout? Current { get; private set; }
+    public bool NeedsTiles { get; private set; }
     public string Status { get; private set; } = Strings.WaitingForTiles;
     public Tracker(Layers layers, Preferences preferences)
     {
@@ -134,6 +135,7 @@ internal sealed class Tracker : IDisposable
     {
         generation++;
         physical = Current = null;
+        NeedsTiles = false;
         focusGraceUntil = 0;
         move = MovePhase.None;
         layers.Hide();
@@ -156,6 +158,7 @@ internal sealed class Tracker : IDisposable
 
     internal void ApplyLayout(Layout layout)
     {
+        NeedsTiles = false;
         lastRead = Environment.TickCount64;
         if (target != layout.Window || Current?.View != layout.View)
         {
@@ -260,6 +263,7 @@ internal sealed class Tracker : IDisposable
             {
                 target = 0;
                 Invalidate(500);
+                NeedsTiles = locator.NeedsTiles;
                 Status = Strings.WaitingForTiles;
                 return;
             }

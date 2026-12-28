@@ -11,13 +11,15 @@ internal sealed class Loopback : IDisposable
     {
         protected override AudioClientStreamFlags GetAudioClientStreamFlags() => base.GetAudioClientStreamFlags() | AudioClientStreamFlags.Loopback;
     }
+    static readonly AudioFrame Silence = new();
     readonly AudioFrame latest = new();
     readonly AutoResetEvent wake = new(false);
     readonly Thread worker;
     volatile bool stopping, reset;
     public volatile CaptureOptions Options = new("", new(-65, 1));
     volatile string? output, outputError;
-    public string Status => outputError is { } error ? $"{Strings.WaitingForOutput} · {error}" : output ?? Strings.Connecting;
+    public string Status => !Active ? Strings.AudioIdle : outputError is { } error
+        ? $"{Strings.WaitingForOutput} · {error}" : output ?? Strings.Connecting;
     volatile bool active;
     public bool Active
     {
@@ -32,18 +34,17 @@ internal sealed class Loopback : IDisposable
             active = value;
             if (!value)
             {
-                lock (latest)
-                {
-                    latest.LastSound = 0;
-                    latest.Stamp = 0;
-                }
+                // A fast off/on transition still needs a fresh sample ring and analyzer.
+                reset = true;
+                lock (latest) { Silence.CopyTo(latest); }
             }
+            wake.Set();
         }
     }
     public volatile Action? Onset;
-    public Loopback()
+    public Loopback(Action? listen = null)
     {
-        worker = new Thread(Run) { IsBackground = true, Name = "DiskBeat · WASAPI & FFT" };
+        worker = new Thread(() => Run(listen ?? Listen)) { IsBackground = true, Name = "DiskBeat · WASAPI & FFT" };
         worker.Start();
     }
 
@@ -79,22 +80,26 @@ internal sealed class Loopback : IDisposable
         }
     }
 
-    void Run()
+    void Run(Action listen)
     {
         while (!stopping)
         {
+            // No overlay or live meter: do not open an endpoint or poll for one.
+            if (!active)
+            {
+                wake.WaitOne();
+                continue;
+            }
             reset = false;
             try
             {
-                Listen();
+                if (active && !stopping) { listen(); }
             }
             catch (Exception ex) { outputError = ex.GetType().Name; }
-            lock (latest)
-            {
-                new AudioFrame().CopyTo(latest);
-            }
+            output = null;
+            lock (latest) { Silence.CopyTo(latest); }
 
-            if (!stopping && !reset)
+            if (!stopping && !reset && active)
             {
                 wake.WaitOne(1600);
             }
@@ -141,9 +146,10 @@ internal sealed class Loopback : IDisposable
         output = $"{device.FriendlyName} · {fmt.SampleRate} Hz · {fmt.Channels} ch";
         outputError = null;
         long check = Environment.TickCount64 + 1600;
-        while (!stopping && !reset && Volatile.Read(ref failed) == 0)
+        while (!stopping && !reset && active && Volatile.Read(ref failed) == 0)
         {
             wake.WaitOne(300);
+            if (!active || reset || stopping) { break; }
             if (Options.Endpoint != requested)
             {
                 reset = true;
@@ -169,7 +175,7 @@ internal sealed class Loopback : IDisposable
             analyzer.Analyze(l, r, timestamp, Options.Detection);
             lock (latest)
             {
-                if (Active)
+                if (active && !reset)
                 {
                     analyzer.Frame.CopyTo(latest);
                 }

@@ -5,6 +5,7 @@ internal enum TestStage { Off, FourBands, Low, Mixed, Sustained, Keys, Bright }
 // Explicit, time-limited diagnostics only. These buffers never touch the output endpoint.
 internal sealed class SignalTest
 {
+    public const int DurationMs = 8000;
     const int Rate = 48000;
     static readonly int[] Tones = [65, 260, 1550, 8500];
     readonly float[] samples = new float[Analyzer.WindowSize(Rate)];
@@ -33,7 +34,7 @@ internal sealed class SignalTest
     {
         if (analyzer == null) { return false; }
         long elapsed = Math.Max(0, now - start);
-        if (elapsed >= 8000)
+        if (elapsed >= DurationMs)
         {
             Stop();
             return false;

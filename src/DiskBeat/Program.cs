@@ -33,7 +33,8 @@ internal sealed class Program : IDisposable
     public TestStage Rehearsal => signal.IsRehearsal ? signal.Stage : TestStage.Off;
     public string Device => signal.Stage == TestStage.Off ? audio.Status :
         string.Format(Strings.MemoryTest, signal.Stage == TestStage.Mixed ? "70 + 8500" : signal.Frequency);
-    public string Status => store.Error ?? (Paused ? Strings.PausedStatus : tracker.Current != null ? tracker.Status :
+    public string Status => store.Error ?? (Paused ? Strings.PausedStatus : tracker.NeedsTiles ? Strings.ChooseTiles :
+        tracker.Current != null ? tracker.Status :
         LastLayout != null ? string.Format(Strings.LastLayout, LastLayout.Dpi, LastLayout.Tiles.Length) : Strings.WaitingForTiles);
     public string KeyStatus => commands.Status;
     public double Fps { get; private set; }
@@ -74,6 +75,15 @@ internal sealed class Program : IDisposable
         {
             app.Startup += (_, _) => ArmCalibration(null);
         }
+        else if (store.FirstRun && ShouldWelcome(args))
+        {
+            app.Startup += (_, _) =>
+            {
+                ShowSettings(SettingsPage.QuickStart);
+                // Remember the first visit without forcing the settings window on every launch.
+                store.Schedule(Prefs);
+            };
+        }
         else if (Prefs.ShowSettings || args.Contains("--settings"))
         {
             app.Startup += (_, _) => ShowSettings();
@@ -88,6 +98,8 @@ internal sealed class Program : IDisposable
             tray.Notify(commands.Status);
         }
     }
+
+    internal static bool ShouldWelcome(string[] args) => args.Length == 0 || args is ["--settings"];
 
     public void Command(int id)
     {
@@ -233,7 +245,7 @@ internal sealed class Program : IDisposable
 
     public void Defaults()
     {
-        Prefs = new();
+        Prefs = Preferences.Fresh();
         tracker.Preferences = Prefs;
         engine.Select(Prefs.Mode);
         Debug = false;
@@ -242,11 +254,13 @@ internal sealed class Program : IDisposable
         Changed(true);
     }
 
-    public void ShowSettings()
+    public void ShowSettings() => ShowSettings(SettingsPage.General);
+
+    void ShowSettings(SettingsPage initialPage)
     {
         if (settings == null)
         {
-            settings = new SettingsWindow(this);
+            settings = new SettingsWindow(this, initialPage);
             settings.Closed += (_, _) =>
             {
                 settings = null;
@@ -389,7 +403,7 @@ internal sealed class Program : IDisposable
             // Preserve the last frame only if the local geometry itself changed.
             bool retainForReflow = !ready && l is { Tiles.Length: > 0 } && !Paused && !Calibrating;
             bool testing = signal.Read(frame, now);
-            audio.Active = (canAnimate || settings != null) && !testing;
+            audio.Active = (canAnimate || settings?.NeedsAudio == true) && !testing;
             if (audio.Active)
             {
                 audio.Read(frame);

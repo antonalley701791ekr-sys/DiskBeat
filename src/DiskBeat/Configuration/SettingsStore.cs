@@ -120,6 +120,7 @@ internal sealed class SettingsStore : IDisposable
     bool malformed;
     Func<string>? error;
     public string? Error => error?.Invoke();
+    public bool FirstRun { get; private set; }
     public SettingsStore(string? file = null)
     {
         path = file ?? Path.Combine(DirectoryPath, "settings.json");
@@ -128,22 +129,23 @@ internal sealed class SettingsStore : IDisposable
 
     public Preferences Load()
     {
-        if (!File.Exists(path))
-        {
-            return new();
-        }
-
+        FirstRun = false;
         try
         {
             var p = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path), Json) ?? throw new JsonException();
             p.Validate();
             return p;
         }
+        catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
+        {
+            FirstRun = true;
+            return Preferences.Fresh();
+        }
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
             malformed = e is JsonException;
             error = () => Strings.ReadError;
-            return new();
+            return Preferences.Fresh();
         }
     }
 

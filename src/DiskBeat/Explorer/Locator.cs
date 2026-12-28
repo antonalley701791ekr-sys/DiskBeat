@@ -9,6 +9,7 @@ internal sealed class Locator
 {
     const string Computer = "::{20D04FE0-3AEA-1069-A2D8-08002B30309D}";
     readonly DriveCache drives = new(includeLabels: true);
+    public bool NeedsTiles { get; private set; }
     readonly Dictionary<nint, ComputerView> views = [];
     static readonly Regex LetterPattern = new(@"\(([a-zA-Z]:)\)", RegexOptions.CultureInvariant);
     static readonly Condition ItemsAndHeaders = new OrCondition(
@@ -86,6 +87,7 @@ internal sealed class Locator
                         // The old DirectUI rectangles can survive until the next Shell message.
                         continue;
                     }
+                    if (mode != ComputerView.Tiles) { NeedsTiles = true; }
                     if (mode == ComputerView.Tiles && index < best)
                     {
                         best = index;
@@ -102,6 +104,7 @@ internal sealed class Locator
                 return null;
             }
 
+            NeedsTiles = false;
             var window = candidates[best];
             var layout = ReadView(window, log);
             var active = views[window];
@@ -151,6 +154,7 @@ internal sealed class Locator
 
     public Layout? ReadCurrent(bool background, bool autoTiles = false, bool disksFirst = false)
     {
+        NeedsTiles = false;
         nint foreground = Win.GetForegroundWindow();
         if (!background)
         {

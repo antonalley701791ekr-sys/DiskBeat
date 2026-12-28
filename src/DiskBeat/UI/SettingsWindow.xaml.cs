@@ -14,12 +14,15 @@ internal partial class SettingsWindow : Window
     Preferences P => host.Prefs;
     TextBlock? modeInfo, debugDetails, previewText;
     ProgressBar? previewBar;
+    QuickStartPage? quickStart;
     BandPreview? bandPreview;
     Button? rehearse;
     TextBlock? rehearsalStep;
     CheckBox? debugToggle;
     int currentDrive;
-    public SettingsWindow(Program app)
+    public bool NeedsAudio => WindowState != WindowState.Minimized &&
+        (bandPreview != null || previewBar != null || meters.Count != 0);
+    public SettingsWindow(Program app, SettingsPage initialPage)
     {
         host = app;
         InitializeComponent();
@@ -30,15 +33,20 @@ internal partial class SettingsWindow : Window
         Open.Click += (_, _) => Program.OpenComputer();
         Closing += (_, _) => { if (IsKeyboardFocusWithin) { Keyboard.ClearFocus(); } };
         PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape) { Close(); } };
-        RefreshLanguage();
+        StateChanged += (_, _) =>
+        {
+            if (WindowState == WindowState.Minimized) { quickStart?.Stop(); }
+        };
+        RefreshLanguage(initialPage);
     }
 
-    public void RefreshLanguage()
+    public void RefreshLanguage() => RefreshLanguage((SettingsPage)Sections.SelectedIndex);
+
+    void RefreshLanguage(SettingsPage page)
     {
-        int index = Math.Max(0, Sections.SelectedIndex);
         Open.Content = Strings.OpenComputer;
         Sections.ItemsSource = Labels.Pages;
-        Sections.SelectedIndex = index;
+        Sections.SelectedIndex = (int)page;
     }
 
     public void RefreshState()
@@ -59,6 +67,12 @@ internal partial class SettingsWindow : Window
             return;
         }
 
+        var page = (SettingsPage)Sections.SelectedIndex;
+        if (page != SettingsPage.Appearance && host.Rehearsal != TestStage.Off)
+        {
+            host.ToggleRehearsal();
+        }
+        quickStart = null;
         Heading.Text = (string)Sections.SelectedItem;
         Body.Children.Clear();
         meters.Clear();
@@ -68,27 +82,32 @@ internal partial class SettingsWindow : Window
         rehearse = null;
         rehearsalStep = null;
         debugToggle = null;
-        switch (Sections.SelectedIndex)
+        switch (page)
         {
-            case 0:
+            case SettingsPage.QuickStart:
+                quickStart = new QuickStartPage(P, () => host.Changed(), host.Recheck,
+                    target => Sections.SelectedIndex = (int)target);
+                Body.Children.Add(quickStart);
+                break;
+            case SettingsPage.General:
                 General();
                 break;
-            case 1:
+            case SettingsPage.Audio:
                 Audio();
                 break;
-            case 2:
+            case SettingsPage.Motion:
                 Motion();
                 break;
-            case 3:
+            case SettingsPage.Appearance:
                 Appearance();
                 break;
-            case 4:
+            case SettingsPage.Drives:
                 Drives();
                 break;
-            case 5:
+            case SettingsPage.Effects:
                 Effects();
                 break;
-            case 6:
+            case SettingsPage.Diagnostics:
                 Diagnostics();
                 break;
         }
@@ -288,7 +307,7 @@ internal partial class SettingsWindow : Window
             TitleRow(Strings.InstrumentAssignment);
             Note(Strings.InstrumentHint);
             InstrumentAssignments();
-            Buttons((Strings.ManageDrives, () => Sections.SelectedIndex = 4));
+            Buttons((Strings.ManageDrives, () => Sections.SelectedIndex = (int)SettingsPage.Drives));
             TitleRow(Strings.BarAndText);
         }
         else
@@ -491,28 +510,23 @@ internal partial class SettingsWindow : Window
         if (rehearse == null || rehearsalStep == null) { return; }
         var stage = host.Rehearsal;
         rehearse.Content = stage == TestStage.Off ? Strings.BandTestStart : Strings.BandTestStop;
-        rehearsalStep.Text = stage switch
-        {
-            TestStage.Low => Strings.BandTestLow,
-            TestStage.Mixed => Strings.BandTestMixed,
-            TestStage.Sustained => Strings.BandTestSustained,
-            TestStage.Keys => Strings.BandTestKeys,
-            TestStage.Bright => Strings.BandTestBright,
-            _ => Strings.BandTestHint
-        };
+        rehearsalStep.Text = Labels.RehearsalHint(stage);
     }
 
     // The 75 ms status refresh can miss a short attack. Paint the six samples on
     // the composition clock, even when no Explorer window is open.
     public bool UpdateBandPreview(long now)
     {
-        if (bandPreview == null || WindowState == WindowState.Minimized) { return false; }
+        if (WindowState == WindowState.Minimized) { return false; }
+        if (quickStart != null) { return quickStart.Update(now); }
+        if (bandPreview == null) { return false; }
         return bandPreview.Update(host.Frame, P, now, host.Rehearsal != TestStage.Off);
     }
 
     public void UpdateMeters(long now)
     {
-        Footer.Text = $"{host.Status}    ·    {Labels.Modes[(int)host.Mode]}    ·    {string.Format(Strings.LastFps, host.LastActiveFps)}";
+        string fps = host.LastActiveFps > 0 ? "    ·    " + string.Format(Strings.LastFps, host.LastActiveFps) : "";
+        Footer.Text = $"{host.Status}    ·    {Labels.Modes[(int)host.Mode]}{fps}";
         Output.Text = host.Device;
         var f = host.Frame;
         UpdateRehearsal();

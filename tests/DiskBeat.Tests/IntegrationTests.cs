@@ -10,6 +10,7 @@ internal static partial class Program
     {
         PreferenceTests();
         InstrumentTests();
+        CaptureLifecycleTests();
         VirtualTileTests();
         OverlayLifecycleTests();
         var layout = TestLayout(1);
@@ -126,6 +127,41 @@ internal static partial class Program
             Assert(Math.Abs(prev - 16000) < .01, "full spectrum");
         }
     }
+    static void CaptureLifecycleTests()
+    {
+        // Stand in for a blocking WASAPI session. No audio endpoint is needed on CI.
+        using var opened = new AutoResetEvent(false);
+        using var release = new AutoResetEvent(false);
+        using var returned = new AutoResetEvent(false);
+        int sessions = 0;
+        using var loop = new Loopback(() =>
+        {
+            Interlocked.Increment(ref sessions);
+            opened.Set();
+            release.WaitOne(4000);
+            returned.Set();
+        });
+        try
+        {
+            loop.Restart();
+            Assert(loop.Status == Strings.AudioIdle && !opened.WaitOne(100), "no endpoint opened at startup or on an idle device change");
+            loop.Active = true;
+            Assert(opened.WaitOne(3000) && sessions == 1, "audio demand wakes the idle worker");
+            loop.Active = false;
+            release.Set();
+            Assert(returned.WaitOne(3000), "first capture session ended");
+            loop.Restart();
+            Assert(!opened.WaitOne(100) && loop.Status == Strings.AudioIdle, "no retries or reopen while inactive");
+            loop.Active = true;
+            Assert(opened.WaitOne(3000) && sessions == 2, "new demand starts a fresh audio session");
+        }
+        finally
+        {
+            loop.Active = false;
+            release.Set();
+        }
+    }
+
     static int Reconnect()
     {
         var outputs = Loopback.Outputs();

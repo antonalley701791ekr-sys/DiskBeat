@@ -44,6 +44,7 @@ internal static partial class Program
     static void PreferenceTests()
     {
         CapacityEditorTests();
+        QuickStartTests();
         var defaults = new Preferences();
         Assert(defaults.AnimateInBackground && !defaults.Proximity && defaults.Language == UiLanguage.System, "new settings defaults");
         defaults.Language = (UiLanguage)99;
@@ -56,16 +57,16 @@ internal static partial class Program
         {
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("zh-CN");
             Labels.Apply(UiLanguage.System);
-            Assert(Labels.Pages[0] == "常规" && Strings.LanguageLabel == "界面语言", "Chinese system UI");
+            Assert(Labels.Pages[(int)SettingsPage.General] == "常规" && Strings.LanguageLabel == "界面语言", "Chinese system UI");
             var mode = Labels.Modes[(int)Mode.Spectrum];
-            Assert(Labels.Apply(UiLanguage.English) && Labels.Pages[0] == "General" && mode != Labels.Modes[(int)Mode.Spectrum]
+            Assert(Labels.Apply(UiLanguage.English) && Labels.Pages[(int)SettingsPage.General] == "General" && mode != Labels.Modes[(int)Mode.Spectrum]
                 && Strings.Settings == "Settings…" && Strings.ManualCalibration == "Manual calibration", "switch UI and tray in place");
             Assert(Capacity.Space(1, 2) == "1 byte free of 2 bytes" && Capacity.Chinese,
                 "English app and native Explorer language are independent");
             Assert(!Labels.Apply(UiLanguage.English), "unchanged language needs no UI rebuild");
             CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
             Labels.Apply(UiLanguage.SimplifiedChinese);
-            Assert(Labels.Pages[0] == "常规" && Strings.VirtualDriveName == "虚拟磁盘" && !Capacity.Chinese, "Chinese override");
+            Assert(Labels.Pages[(int)SettingsPage.General] == "常规" && Strings.VirtualDriveName == "虚拟磁盘" && !Capacity.Chinese, "Chinese override");
             Labels.Apply(UiLanguage.System);
             Assert(Strings.LanguageLabel == "Interface language" && Labels.Roles.Length == Enum.GetValues<Role>().Length
                 && Labels.Modes.Length == Enum.GetValues<Mode>().Length && Labels.Modes.Length == Labels.Descriptions.Length,

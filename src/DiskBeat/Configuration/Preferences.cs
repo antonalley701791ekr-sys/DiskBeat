@@ -35,6 +35,10 @@ internal sealed class DrivePreferences
 }
 internal sealed partial class Preferences
 {
+    // Keep the property initializers below for older JSON files with omitted keys.
+    // A new or reset profile must not change Explorer's view or sort order on its own.
+    public static Preferences Fresh() => new() { AutoTiles = false, HideOtherDevices = false };
+
     public UiLanguage Language { get; set; } = UiLanguage.System;
     public Mode Mode { get; set; } = Mode.Spectrum;
     public bool DiskBand { get; set; }

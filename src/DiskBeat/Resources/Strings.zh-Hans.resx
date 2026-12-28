@@ -4,6 +4,13 @@
   <resheader name="version"><value>2.0</value></resheader>
   <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms</value></resheader>
   <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms</value></resheader>
+  <data name="PageQuickStart" xml:space="preserve"><value>快速上手</value></data>
+  <data name="QuickPreview" xml:space="preserve"><value>磁盘乐队预览</value></data>
+  <data name="QuickDemoHint" xml:space="preserve"><value>在这里试演六件乐器。不播放声音，也不影响「此电脑」的实时律动。</value></data>
+  <data name="QuickListen" xml:space="preserve"><value>播放音乐，打开「此电脑」并切换到平铺视图。每块磁盘都能跟随不同的声部。</value></data>
+  <data name="QuickTray" xml:space="preserve"><value>关闭窗口后，DiskBeat 会留在系统托盘。双击托盘图标即可回到设置。</value></data>
+  <data name="QuickVirtual" xml:space="preserve"><value>虚拟磁盘</value></data>
+  <data name="QuickCustomize" xml:space="preserve"><value>调整外观</value></data>
   <data name="PageGeneral" xml:space="preserve"><value>常规</value></data>
   <data name="PageAudio" xml:space="preserve"><value>音频</value></data>
   <data name="PageMotion" xml:space="preserve"><value>律动</value></data>
@@ -66,6 +73,8 @@
   <data name="DeviceUnavailable" xml:space="preserve"><value>已指定的设备暂不可用</value></data>
   <data name="OutputDevice" xml:space="preserve"><value>播放设备</value></data>
   <data name="DefaultOutput" xml:space="preserve"><value>跟随系统默认输出</value></data>
+  <data name="AudioIdle" xml:space="preserve"><value>音频分析待机中</value></data>
+  <data name="ChooseTiles" xml:space="preserve"><value>已打开「此电脑」，请选择「查看 → 平铺」。</value></data>
   <data name="Connecting" xml:space="preserve"><value>正在连接默认输出…</value></data>
   <data name="WaitingForOutput" xml:space="preserve"><value>等待可用输出</value></data>
   <data name="AudioHint" xml:space="preserve"><value>只分析播放输出，不使用麦克风。音频仅在内存中处理。</value></data>
