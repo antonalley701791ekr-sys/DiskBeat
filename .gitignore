@@ -17,6 +17,11 @@
 !/DiskBeat.sln
 !/docs/
 /docs/*
+!/docs/.nojekyll
+!/docs/index.html
+!/docs/share.jpg
+!/docs/assets/
+!/docs/demo/
 !/docs/diskbeat.gif
 !/docs/diskbeat.png
 !/docs/diskbeat-en.gif
@@ -32,10 +37,12 @@
 !/tests/
 /tests/*
 !/tests/DiskBeat.Tests/
+!/tests/web/
 !/tools/
 /tools/*
 !/tools/ExplorerInspector/
 !/tools/icon.py
+!/tools/web_images.py
 !/installer/
 !/licenses/
 

@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="round" data-ground="sand" data-tone="dark" data-buttons="solid" data-motion="on">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'">
+  <meta name="referrer" content="no-referrer">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#0f0f0f">
+  <title>DiskBeat · A music visualizer for Windows File Explorer</title>
+  <meta name="description" content="Watch six drive bars react to a silent demo or music you choose on your device. Download the free, open-source Windows app for This PC.">
+  <link rel="canonical" href="https://antonalley701791ekr-sys.github.io/DiskBeat/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="DiskBeat · A music visualizer for Windows File Explorer">
+  <meta property="og:description" content="Try six animated drives with a song from your device. No upload, microphone or sign-in.">
+  <meta property="og:url" content="https://antonalley701791ekr-sys.github.io/DiskBeat/">
+  <meta property="og:image" content="https://antonalley701791ekr-sys.github.io/DiskBeat/share.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/png" href="demo/mark.png">
+  <link rel="preload" as="image" href="demo/instruments.png">
+  <link rel="preload" as="font" href="assets/fonts/onest.woff2" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/system.css">
+  <link rel="stylesheet" href="assets/motion/motion.css">
+  <link rel="stylesheet" href="assets/layout/layout.css">
+  <link rel="stylesheet" href="assets/moments/pinned-chapters/moment.css">
+  <link rel="stylesheet" href="demo/player.css">
+  <script src="demo/enter.js"></script>
+  <link rel="modulepreload" href="assets/moments/moments.js">
+  <link rel="modulepreload" href="assets/moments/lib.js">
+  <link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
+</head>
+<body>
+  <!-- Software / split / soot-pale-lime / Onest + JetBrains Mono / nav-centre / footer-statement / close-word / space / solid / sand.
+       DiskBeat's own logo and six live drive meters. Pinned chapters show the Windows setup. -->
+  <header class="nav nav--centre">
+    <div class="wrap nav__bar">
+      <a class="skip-link" href="#top" data-zh="跳至试演">Skip to content</a>
+      <a class="nav__logo" href="#top"><img src="demo/mark.png" width="36" height="36" alt="">DiskBeat</a>
+      <nav class="nav__links" aria-label="Main">
+        <div class="nav__item"><a class="nav__link" href="#top" aria-current="location" data-zh="在线试演">Live demo</a></div>
+        <div class="nav__item"><a class="nav__link" href="#setup" data-zh="上手指南">Setup</a></div>
+        <div class="nav__item"><a class="nav__link" href="https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest" data-zh="下载">Downloads</a></div>
+      </nav>
+      <div class="nav__actions">
+        <button class="nav__link" type="button" id="language" lang="zh-Hans">简体中文</button>
+        <a class="nav__link" href="https://github.com/antonalley701791ekr-sys/DiskBeat">GitHub ↗</a>
+      </div>
+      <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <main id="top" tabindex="-1">
+    <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+      <div class="wrap"><div class="hero-text grid hero__grid">
+        <div class="hero__text span-5">
+          <p class="hero__kicker" data-zh="免费开源 · 支持 x64 和 x86">Windows · Free and open source</p>
+          <h1 id="hero-h" data-enter-whole data-zh="Windows 磁盘跟着音乐跳动">A music visualizer for File Explorer</h1>
+          <p class="hero__lead" data-zh="C 盘敲鼓，D 盘弹贝斯。选首歌试试。音频不上传，实际容量不会改变。">Try six sample drives with a song. Your file stays on this device. Your disk space never changes.</p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href="https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest" data-zh="下载 Windows 版">Download for Windows</a>
+          </div>
+        </div>
+        <div class="hero__media span-6 start-7 app-frame" id="player" role="region" aria-label="DiskBeat demo">
+          <div class="toolbar">
+            <strong data-zh="此电脑">This PC</strong>
+            <div class="themes" role="group" aria-label="Drive theme">
+              <button type="button" aria-pressed="true" id="band" data-zh="磁盘乐队">Disk Band</button>
+              <button type="button" aria-pressed="false" id="windows">Windows</button>
+            </div>
+          </div>
+          <ul id="drives" aria-live="off"></ul>
+          <noscript><img src="diskband-en.png" alt="Six example drive tiles"><p>Enable JavaScript to try the local player.</p></noscript>
+          <template id="drive">
+            <li>
+              <canvas class="drive-icon" width="112" height="112" aria-hidden="true"></canvas>
+              <div class="meter">
+                <div><strong class="drive-name"></strong><span class="space" aria-hidden="true"><b></b><small></small></span></div>
+                <canvas width="840" height="28" aria-hidden="true"></canvas>
+              </div>
+            </li>
+          </template>
+          <div class="console" role="group" aria-label="Playback">
+            <button type="button" id="play" aria-controls="drives" aria-label="Pause demo">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path id="symbol" d="M4 3h4v14H4zm8 0h4v14h-4z"/></svg>
+            </button>
+            <div class="track">
+              <span id="source" role="status" dir="auto">Silent demo</span>
+              <span id="time" hidden></span>
+            </div>
+            <input id="audio-file" type="file" accept="audio/*,.mp3,.wav,.flac,.ogg,.m4a,.aac,.opus,.webm" hidden>
+            <button type="button" id="choose" data-zh="选择音频">Choose audio</button>
+            <button type="button" id="reset" hidden aria-label="Back to silent demo">
+              <svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="1.8" fill="none" aria-hidden="true"><path d="m4 4 10 10m0-10L4 14"/></svg>
+            </button>
+            <input id="seek" type="range" min="0" max="1000" value="0" aria-label="Playback position" hidden>
+            <p role="alert" id="error" hidden></p>
+          </div>
+        </div>
+      </div></div>
+    </section>
+    <section class="section" id="setup" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="setup-h">
+      <div class="wrap mo-pc__grid">
+        <div class="mo-pc__text">
+          <h2 id="setup-h" data-zh="在「此电脑」里启用律动">Set up DiskBeat on Windows</h2>
+          <ol class="mo-pc__steps">
+            <li class="mo-pc__step">
+              <h3 data-zh="先看八秒试演">Try an eight-second rehearsal</h3>
+              <p><span data-zh="解压后运行 DiskBeat.exe，在「快速上手」中点「无声试演」。">Unzip and run DiskBeat.exe. Select Silent rehearsal in Quick start.</span></p>
+              <a class="mo-pc__visual" href="demo/start-en.png"><img src="demo/start-en.png" data-src-zh="demo/start-zh.png" loading="lazy" sizes="(max-width: 640px) 90vw, 48vw" srcset="demo/start-en-small.png 560w, demo/start-en.png 754w" alt="DiskBeat Quick start" data-alt-zh="DiskBeat 快速上手" width="754" height="541"></a>
+            </li>
+            <li class="mo-pc__step">
+              <h3 data-zh="打开平铺视图">Switch This PC to Tiles</h3>
+              <p><span data-zh="点「打开此电脑」，选择「查看 → 平铺」，然后播放音乐。">Click Open This PC, choose View → Tiles and play music.</span></p>
+              <a class="mo-pc__visual" href="diskbeat-en.png"><img src="diskbeat-en.png" data-src-zh="diskbeat.png" loading="lazy" sizes="(max-width: 640px) 90vw, 48vw" srcset="demo/diskbeat-en-small.png 560w, diskbeat-en.png 980w" alt="Music spectrum with four drives in Tiles view" data-alt-zh="平铺视图下四块磁盘的音乐频谱" width="980" height="358"></a>
+            </li>
+            <li class="mo-pc__step">
+              <h3 data-zh="为磁盘分配乐器">Assign instruments to drives</h3>
+              <p><span data-zh="在「外观」选择「磁盘乐队」。盘符不够？在「磁盘」中添加虚拟盘。">Choose Disk Band in Appearance. Add virtual drives under Drives if needed.</span></p>
+              <a class="mo-pc__visual" href="diskband-en.png"><img src="diskband-en.png" data-src-zh="diskband.png" loading="lazy" sizes="(max-width: 640px) 90vw, 48vw" srcset="demo/diskband-en-small.png 560w, diskband-en.png 1084w" alt="Disk Band icons and bars for all six instruments" data-alt-zh="磁盘乐队的六种乐器图标和容量条" width="1084" height="428"></a>
+            </li>
+          </ol>
+        </div>
+        <div class="mo-pc__visuals frame"></div>
+      </div>
+    </section>
+  </main>
+  <footer class="footer closing footer--statement" id="download" aria-labelledby="close-h">
+    <div class="wrap">
+      <div class="closing__cta close--word">
+        <div class="section-head--split">
+          <div>
+            <h2 id="close-h" data-zh="下载 DiskBeat">Get DiskBeat for Windows</h2>
+            <p class="t-lead" data-zh="大多数电脑选 x64 免安装版。也提供 x86 版本、中英文安装向导和 SHA-256 校验文件。">Choose the x64 portable ZIP for most PCs. The release also includes x86 builds, English and Chinese MSI installers, and SHA-256 checksums.</p>
+            <p data-zh="桌面版按 Ctrl + Alt + F9 可暂停律动，查看真实容量。">Press Ctrl + Alt + F9 in the desktop app to pause and see real capacities.</p>
+          </div>
+          <a class="btn btn--primary" href="https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest" data-zh="下载 Windows 版">Download for Windows</a>
+        </div>
+        <p class="close__word" aria-hidden="true">DiskBeat</p>
+      </div>
+      <div class="closing__links">
+        <div class="footer__legal">
+          <a href="#top" data-zh="返回试演">Back to demo</a>
+          <a href="https://github.com/antonalley701791ekr-sys/DiskBeat" data-zh="查看源码">Source on GitHub</a>
+          <a href="https://github.com/antonalley701791ekr-sys/DiskBeat/issues/new/choose" data-zh="提交反馈">Send feedback</a>
+          <a href="https://github.com/antonalley701791ekr-sys/DiskBeat/blob/main/LICENSE" data-zh="MIT 许可">MIT license</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+  <script type="module" src="demo/player.mjs"></script>
+  <script type="module" src="assets/system.js"></script>
+  <script type="module" src="assets/motion/motion.js"></script>
+</body>
+</html>

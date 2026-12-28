@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DiskBeat browser checks</title>
+<style>
+  body { background:#eee; color:#222; margin:0; font:16px system-ui; }
+  pre { white-space:pre-wrap; margin:1em; }
+  iframe { display:block; border:0; width:100%; height:900px; }
+</style>
+<pre id="results">Checking the embedded demo…</pre>
+<iframe title="Demo under test" src="../../docs/index.html?lang=en"></iframe>
+<script type="module">
+  // Open over local HTTP from the repository root. No audio fixtures or third-party drivers.
+  const frame = document.querySelector('iframe');
+  const results = document.querySelector('#results');
+  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+  const passes = [];
+  function check(name, ok) {
+    if (!ok) throw Error(name);
+    passes.push(name);
+    results.textContent = 'PASS ' + passes.join(' · ');
+  }
+  async function until(test) {
+    for (let i = 0; i < 60 && !test(); i++) await wait(50);
+    return test();
+  }
+
+  // Two seconds of zero-valued 16-bit mono PCM exercise the real browser decoder.
+  function silence() {
+    const data = new DataView(new ArrayBuffer(32044));
+    function tag(offset, text) {
+      for (const c of text) data.setUint8(offset++, c.charCodeAt(0));
+    }
+    tag(0, 'RIFF'); tag(8, 'WAVEfmt '); tag(36, 'data');
+    for (const [offset, value] of [[4, 32036], [16, 16], [24, 8000], [28, 16000], [40, 32000]]) {
+      data.setUint32(offset, value, true);
+    }
+    data.setUint16(20, 1, true); data.setUint16(22, 1, true);
+    data.setUint16(32, 2, true); data.setUint16(34, 16, true);
+    return new File([data], '<b>silence.wav', { type: 'audio/wav' });
+  }
+
+  async function run() {
+    const win = frame.contentWindow;
+    const doc = frame.contentDocument;
+    const $ = id => doc.getElementById(id);
+    const violations = [];
+    doc.addEventListener('securitypolicyviolation', e => violations.push(e.violatedDirective));
+    check('six drives', doc.querySelectorAll('#drives .meter canvas').length === 6);
+    check('instrument sprites', doc.querySelector('.drive-icon').getContext('2d').getImageData(56, 56, 1, 1).data[3] === 255);
+    check('English', doc.documentElement.lang === 'en' && $('source').textContent === 'Silent demo');
+    await until(() => doc.documentElement.dataset.ready);
+    check('guide: ' + ($('setup').dataset.momentFailed || $('setup').className), $('setup').dataset.momentMounted === '1');
+    const reduced = win.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    check('initial motion preference', $('play').title === (reduced ? 'Play' : 'Pause'));
+    if (!reduced) $('play').click();
+    const first = doc.querySelector('.meter canvas');
+    const before = first.toDataURL();
+    await wait(120);
+    check('pause', first.toDataURL() === before);
+    $('play').click();
+    check('resume', await until(() => first.toDataURL() !== before));
+    $('play').click();
+    $('windows').click();
+    check('Windows theme', $('drives').innerText.includes('Local Disk (C:)') && $('windows').ariaPressed === 'true');
+    $('language').click();
+    check('Chinese', $('source').textContent === '无声试演' && win.location.search === '?lang=zh');
+    check('localized guide', doc.querySelector('[data-src-zh]').parentElement.href.endsWith('start-zh.png'));
+    $('band').click();
+    check('Disk Band', $('drives').innerText.includes('底鼓 (C:)'));
+    function select(file, drop = false) {
+      const transfer = new win.DataTransfer();
+      transfer.items.add(file);
+      if (drop) $('player').dispatchEvent(new win.DragEvent('drop', { dataTransfer: transfer, bubbles: true }));
+      else {
+        $('audio-file').files = transfer.files;
+        $('audio-file').dispatchEvent(new win.Event('change'));
+      }
+    }
+    select(new File(['playlist'], 'playlist.m3u8'));
+    check('reject playlists', !$('error').hidden && $('reset').hidden);
+    const file = silence();
+    select(file);
+    check('local WAV metadata', await until(() => $('time').textContent.endsWith('0:02') && !$('seek').hidden));
+    check('literal name', $('source').textContent === file.name && !$('source').childElementCount);
+    $('seek').value = 600;
+    $('seek').dispatchEvent(new win.Event('input'));
+    check('seek', await until(() => $('time').textContent.startsWith('0:01')));
+    $('language').click();
+    check('language switch preserves file', $('source').textContent === file.name);
+    $('reset').click();
+    check('reset', $('seek').hidden && $('reset').hidden && $('play').title === 'Play');
+    select(file, true);
+    check('drop', await until(() => !$('seek').hidden));
+    select(new File(['broken'], 'not-audio.wav', { type: 'audio/wav' }));
+    check('bad file recovery', await until(() => !$('error').hidden && $('reset').hidden));
+    $('play').click();
+    check('no CSP violations', !violations.length);
+    const resources = win.performance.getEntriesByType('resource');
+    check('no uploads', resources.every(r => !['fetch', 'xmlhttprequest', 'beacon'].includes(r.initiatorType)
+      && !r.name.includes('silence') && (r.name.startsWith('blob:') || new URL(r.name).origin === location.origin)));
+    results.textContent = `${passes.length} checks passed: ${passes.join(' · ')}`;
+    document.title = 'PASS';
+  }
+  window.addEventListener('load', async () => {
+    try { await run(); }
+    catch (e) {
+      results.style.color = '#a00';
+      results.textContent = `FAIL after ${passes.length} checks: ${e.stack}`;
+      document.title = 'FAIL';
+    }
+  });
+</script>
+</html>

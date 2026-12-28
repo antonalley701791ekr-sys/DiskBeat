@@ -1,0 +1,200 @@
+@font-face {
+  font-family: Onest;
+  src: url(../assets/fonts/onest.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url(../assets/fonts/jetbrains-mono.woff2) format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+:root {
+  --p-bg: #0f0f0f; --p-surface: #1a1a1a; --p-ink: #ffffff; --p-muted: #8f8f8f;
+  --p-accent: #dafa9c; --p-accent-ink: #0f0f0f; --p-action: #dafa9c; --p-action-ink: #0f0f0f;
+  --p-inv-bg: #ffffff; --p-inv-surface: #ececec; --p-inv-ink: #0f0f0f; --p-inv-muted: #5f5f5f;
+  --p-inv-accent: #0f0f0f; --p-inv-accent-ink: #ffffff; --p-inv-action: #0f0f0f; --p-inv-action-ink: #ffffff;
+  --font-display: "Onest", system-ui, sans-serif;
+  --font-text: "Onest", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
+  --display-tracking: -0.035em;
+  --display-tracking-xl: -0.04em;
+}
+
+.nav:not(.is-open) .nav__actions > #language { display: inline-flex; }
+:lang(zh-Hans) :is(h1, h2, h3) { line-height: 1.2; letter-spacing: 0; }
+#setup .mo-pc__visual > img { object-fit: contain; background: white; }
+#player {
+  --inset: clamp(16px, 2vw, 32px);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  container-type: inline-size;
+  background: #fff;
+  color: #171a1c;
+  color-scheme: light;
+  font-size: 15px;
+  line-height: 1.3;
+  isolation: isolate;
+}
+#player.drop { outline: 4px solid var(--accent); outline-offset: 4px; }
+#player button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  border-radius: 30px;
+  padding: 0 16px;
+  min-width: 44px;
+  min-height: 44px;
+  font-weight: 550;
+  cursor: pointer;
+  transition: background-color 160ms, color 160ms;
+}
+#player button:focus-visible { outline: 3px solid #0b79c9; outline-offset: 1px; }
+#player .console :focus-visible { outline-color: var(--accent); outline-offset: 2px; }
+.toolbar, .console, .themes { display: flex; align-items: center; }
+.toolbar {
+  justify-content: space-between;
+  padding: 14px var(--inset);
+  background: #f6f7f9;
+  border-bottom: 1px solid #e4e7eb;
+}
+.toolbar strong { font-weight: 600; font-size: 18px; }
+.themes { padding: 3px; background: #e5e8ed; border-radius: 30px; }
+#player .themes button { color: #505760; font-size: 14px; }
+#player .themes button:hover { color: #13191d; }
+#player .themes button[aria-pressed=true] { background: white; color: #13191d; box-shadow: 0 1px 3px #0002; }
+
+#drives {
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+  padding: 10px var(--inset);
+  margin: 0;
+  list-style: none;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+#drives li { display: flex; align-items: center; gap: 16px; min-width: 0; min-height: 0; }
+.drive-icon {
+  flex: none;
+  height: 86%;
+  max-height: 88px;
+  aspect-ratio: 1;
+  width: auto;
+}
+#drives.windows .drive-icon { display: none; }
+#drives.windows li::before {
+  content: '';
+  flex: none;
+  height: 86%;
+  max-height: 88px;
+  aspect-ratio: 1;
+  background: url(drive.png) center / contain no-repeat;
+}
+.meter { flex: 1; min-width: 0; }
+.meter > div { display: flex; justify-content: space-between; align-items: baseline; white-space: nowrap; }
+.drive-name { font-weight: 500; font-size: 16px; }
+.space, .space b, .space small { font-size: 13px; font-weight: 400; color: #49515b; font-variant-numeric: tabular-nums; }
+.meter canvas { display: block; width: 100%; height: 13px; margin-top: 6px; }
+
+.console {
+  gap: 0 12px;
+  padding: 18px var(--inset);
+  color: var(--ink);
+  background: var(--surface);
+  flex-wrap: wrap;
+}
+#player #play, #player #reset { padding: 0; width: 44px; }
+#player #play { color: var(--accent-ink); background: var(--accent); }
+#player #choose, #player #reset { color: white; background: #323232; }
+#player #play:hover { background: white; }
+#player #choose:hover, #player #reset:hover { background: #464646; }
+.track { flex: 1; min-width: 0; }
+#source, #time { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#source { font-weight: 500; }
+#time { font: 12px/1.6 var(--font-mono); color: #c2c2c2; }
+#seek { width: 100%; height: 44px; cursor: pointer; margin: 0 0 -10px; accent-color: var(--accent); color-scheme: dark; }
+#error { width: 100%; margin: 6px 0 0; color: #ffc4ae; font-size: 14px; }
+#player:has(noscript img) { display: block; padding: var(--inset); }
+#player:has(noscript img) :is(.console, .toolbar, #drives) { display: none; }
+
+@container (max-width: 470px) {
+  #drives li { gap: 10px; }
+  .drive-icon, #drives.windows li::before { max-height: 66px; }
+  .drive-name { font-size: 14px; }
+  .space, .space b, .space small { font-size: 12px; }
+  .meter canvas { height: 10px; margin-top: 4px; }
+  .toolbar { padding-block: 8px; }
+  .toolbar strong { font-size: 15px; }
+  #player button, #player .themes button { padding-inline: 12px; font-size: 13px; }
+  .console { gap: 0 8px; padding-block: 12px; }
+  #source { font-size: 13px; }
+  #time { font-size: 11px; }
+}
+@container (max-width: 400px) {
+  .space small { display: none; }
+  .drive-icon, #drives.windows li::before { max-height: 54px; }
+  #drives { padding-block: 6px; }
+  .meter canvas { height: 8px; margin-top: 3px; }
+  .toolbar { padding-block: 5px; }
+  #player button, #player .themes button { padding-inline: 10px; }
+}
+@container (max-width: 320px) {
+  .toolbar, .console, #drives { padding-inline: 10px; }
+  .console { column-gap: 5px; }
+  .drive-icon, #drives.windows li::before { max-height: 42px; }
+  .drive-name { font-size: 13px; }
+}
+/* A real player needs room for six rows, even on short screens and with the seek bar open. */
+@media (max-width: 1023px) {
+  #player { min-height: 404px; }
+  #player:has(#seek:not([hidden])), #player:has(#error:not([hidden])) { min-height: 490px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) and (max-height: 940px),
+       (min-width: 1024px) and (max-height: 710px) {
+  main > .hero.hero--split { height: auto; min-height: 100svh; }
+  .hero--split > .wrap > .hero-text { grid-template-rows: auto; }
+  #player { min-height: 530px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #player button { transition: none; }
+}
+#language { border: 0; background: none; min-height: 44px; cursor: pointer; }
+.nav__links a[aria-current] { color: var(--accent); }
+.nav:not(.is-open) .nav__actions > a:last-child { padding-right: 0; }
+#player #choose { font-size: 14px; }
+#download .close__word { overflow: visible; line-height: 1; }
+#setup a.mo-pc__visual { display: block; cursor: zoom-in; }
+/* Instructions remain readable even when the browser delays intersection events.
+   Inactive screenshots must not receive focus from the keyboard. */
+#setup.is-live .mo-pc__step p { opacity: 1; grid-template-rows: 1fr; }
+#setup.is-live .mo-pc__visual:not(.is-on) { visibility: hidden; transition: opacity 480ms ease, visibility 480ms; }
+@media (max-width: 639px) {
+  .hero--split .hero__text > .hero__lead { margin-top: 16px; }
+  .hero--split .hero__text > .btn-row { margin-top: 20px; }
+  .hero--split #player { margin-top: 16px; }
+  #setup .mo-pc__text, #setup .mo-pc__steps { gap: 14px; }
+  #setup .mo-pc__step { gap: 4px; padding-left: 12px; }
+  #setup .mo-pc__step p { font-size: 15px; line-height: 1.4; }
+  #setup .mo-pc__visual { margin-top: 4px; }
+  #setup:not(.is-live) .mo-pc__visual > img { max-height: 14svh; }
+}
+@media (min-width: 1024px) and (max-height: 790px) {
+  #setup .mo-pc__text, #setup .mo-pc__steps { gap: 14px; }
+  #setup .mo-pc__step p { font-size: 16px; }
+}
+/* Keep both Chinese and English headings within the column on narrow screens. */
+:root:lang(zh-Hans) { --ly-scale: .82; }
+@media (max-width: 639px) {
+  :root { --ly-scale: .94; }
+  :root:lang(zh-Hans) { --ly-scale: .9; }
+  .hero--split #player { min-height: 380px; }
+  .hero--split #player:has(#seek:not([hidden])), .hero--split #player:has(#error:not([hidden])) { min-height: 486px; }
+}
+@media (min-width: 640px) {
+  #setup:not(.is-live) .mo-pc__visual > img { max-height: 18svh; }
+  #setup:not(.is-live) .mo-pc__steps { gap: 16px; }
+  #setup:not(.is-live) .mo-pc__step { padding-top: 16px; }
+}

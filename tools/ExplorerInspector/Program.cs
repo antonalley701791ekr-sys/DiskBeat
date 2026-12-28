@@ -14,6 +14,12 @@ internal static class Inspector
     [STAThread]
     static int Main(string[] args)
     {
+        if (args is ["--web-sprites", var output])
+        {
+            WebSprites.Export(output);
+            return 0;
+        }
+
         if (args.Contains("--static"))
         {
             return StaticCheck();

@@ -39,3 +39,23 @@ dotnet publish .\tests\DiskBeat.Tests -c Release -r win-x86 --self-contained tru
 ```
 
 Look for `PASS` and the process bitness. These offline checks use synthetic signals and off-screen rendering. They do not verify a live Explorer window. / 检查末行的 `PASS` 与进程位数。离线测试使用模拟信号与离屏绘制，不能替代真实资源管理器实测。
+
+## Browser demo · 网页试演
+
+The demo is static. No npm install or API keys are needed. From the repository root, run these checks with Node 22+ and serve the files over local HTTP (ES modules do not work over `file:`). / 试演是纯静态页面，无须安装 npm 依赖或配置密钥。在仓库根目录用 Node 22+ 检查，再通过本地 HTTP 打开，不能直接双击 HTML 文件。
+
+```sh
+node --test tests/web/*.test.mjs
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+- Open [English](http://127.0.0.1:8000/docs/?lang=en) or [简体中文](http://127.0.0.1:8000/docs/?lang=zh). Check both themes at phone and desktop widths. / 检查两种语言、两种主题和手机与桌面宽度。
+- [Browser checks](http://127.0.0.1:8000/tests/web/browser.html) use a silent WAV generated in memory. Expect `PASS` in the tab title. Test again with reduced motion. / 浏览器检查使用内存生成的静音 WAV；预期标签页标题变为 `PASS`。开启「减少动态效果」后再试一次。
+- Use only your own audio for manual testing. Try seeking, replacing a file, and returning to the silent demo. Do not add uploads, remote playback, recording or analytics. / 手动验证请使用自己的音频，测试跳转、切歌和返回无声试演。请勿加入上传、远程播放、录音或统计脚本。
+
+Regenerate the six instrument rows and small guide images on Windows with the .NET SDK and Pillow. Use a temporary output file for the full-color export. / 在 Windows 上安装 .NET SDK 和 Pillow，先将原始图标导出到临时文件，再生成网页用的六行图标和小尺寸指南图片：
+
+```powershell
+dotnet run --project .\tools\ExplorerInspector -c Release -- --web-sprites "$env:TEMP\DiskBeat-poses.png"
+python .\tools\web_images.py "$env:TEMP\DiskBeat-poses.png"
+```
