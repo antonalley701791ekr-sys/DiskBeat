@@ -5,6 +5,7 @@ import { elapsed, example, parts, supported } from './signal.mjs';
 
 const $ = id => document.getElementById(id);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const hasAudio = typeof (window.AudioContext || window.webkitAudioContext) === 'function';
 const drives = parts.map((_, i) => new Drive($('drives'), i));
 const zhParts = ['底鼓', '贝斯', '人声', '镲片', '钢琴', '电吉他'];
 const demo = { levels: new Float32Array(6), key: 0 };
@@ -13,7 +14,9 @@ let recording = null, failure = '', frame = 0, last = 0, visible = true;
 let zh = document.documentElement.lang === 'zh-Hans';
 const text = (en, cn) => zh ? cn : en;
 const copy = [...document.querySelectorAll('[data-zh]')].map(node => [node, node.textContent]);
-const images = [...document.querySelectorAll('[data-src-zh]')].map(node => [node, node.getAttribute('src'), node.alt]);
+const guide = [...document.querySelectorAll('[data-src-zh]')].map(link => ({
+  link, en: link.getAttribute('href'), label: link.querySelector('span')
+}));
 const names = [
   ['nav', 'Main', '主导航'], ['.nav__toggle', 'Menu', '菜单'], ['#player', 'DiskBeat demo', 'DiskBeat 试演'],
   ['.console', 'Playback', '播放控制'], ['.themes', 'Drive theme', '磁盘主题'], ['#reset', 'Back to silent demo', '返回无声试演'],
@@ -25,22 +28,44 @@ const errors = {
   unavailable: ['Audio analysis is unavailable in this browser.', '当前浏览器不支持音频分析。']
 };
 
+// Keep real, localized links while the player is in view. Don't let the preload
+// scanner fetch English screenshots before we know which language to show.
+let guideVisible = false;
+function updateGuide(printing = false) {
+  for (const { link, en, label } of guide) {
+    const src = text(en, link.dataset.srcZh);
+    if (link.getAttribute('href') !== src) {
+      link.href = src;
+      link.replaceChildren(label);
+    }
+    if (!guideVisible && !printing) continue;
+    if (label.isConnected) {
+      const img = new Image(Number(link.dataset.width), Number(link.dataset.height));
+      const thumb = src.split('/').pop().replace('.png', '-small.png');
+      img.alt = label.textContent;
+      img.onerror = () => img.replaceWith(label);
+      img.loading = 'lazy';
+      img.sizes = '(max-width: 640px) 90vw, 48vw';
+      img.srcset = `demo/${thumb} 560w, ${src} ${link.dataset.width}w`;
+      img.src = src;
+      label.replaceWith(img);
+    }
+    if (printing) link.querySelector('img').loading = 'eager';
+  }
+}
+
 function translate() {
   document.documentElement.lang = zh ? 'zh-Hans' : 'en';
   document.title = text('DiskBeat · A music visualizer for Windows File Explorer', 'DiskBeat · Windows 资源管理器音乐可视化');
   $('language').lang = zh ? 'en' : 'zh-Hans';
   $('language').textContent = text('简体中文', 'English');
   for (const [node, en] of copy) node.textContent = text(en, node.dataset.zh);
-  for (const [node, en, alt] of images) {
-    const src = text(en, node.dataset.srcZh);
-    if (src !== node.getAttribute('src')) {
-      const thumb = src.split('/').pop().replace('.png', '-small.png');
-      node.srcset = `demo/${thumb} 560w, ${src} ${node.getAttribute('width')}w`;
-      node.src = src;
-    }
-    node.parentElement.href = src;
-    node.alt = text(alt, node.dataset.altZh);
+  if (!hasAudio) {
+    document.querySelector('.hero__lead').textContent = text(
+      'Watch six drives move in silence. To play music, open this page in a browser with Web Audio.',
+      '当前浏览器只能无声试演。想试听节拍或选择歌曲，请换用支持 Web Audio 的浏览器。');
   }
+  updateGuide();
   for (const [selector, en, cn] of names) document.querySelector(selector).setAttribute('aria-label', text(en, cn));
   $('reset').title = $('reset').getAttribute('aria-label');
   setTheme(band);
@@ -96,7 +121,7 @@ function update() {
   $('symbol').setAttribute('d', playing() ? 'M4 3h4v14H4zm8 0h4v14h-4z' : 'M5 2L18 10L5 18Z');
   // A generated Blob has no filename, unlike a File from the picker or a drop.
   const name = recording?.name ?? (audio ? text('Sample beat', '示例节拍') : text('Silent demo', '无声试演'));
-  $('sample').hidden = !!audio;
+  $('sample').hidden = !hasAudio || !!audio;
   if ($('source').textContent !== name) $('source').textContent = name;
   $('reset').hidden = $('time').hidden = !audio;
   $('seek').hidden = !audio || !Number.isFinite(audio.duration) || audio.duration <= 0;
@@ -184,6 +209,7 @@ $('reset').onclick = () => {
   reset();
   $(next).focus({ preventScroll: true });
 };
+$('choose').hidden = !hasAudio;
 $('audio-file').onchange = event => {
   const [file] = event.target.files;
   event.target.value = '';
@@ -194,7 +220,7 @@ for (const type of ['dragover', 'drop']) {
   document.addEventListener(type, event => {
     if (!event.dataTransfer.types.includes('Files')) return;
     event.preventDefault();
-    const inside = $('player').contains(event.target);
+    const inside = hasAudio && $('player').contains(event.target);
     $('player').classList.toggle('drop', inside && type === 'dragover');
     if (type === 'drop' && inside) choose(event.dataTransfer.files[0]);
   });
@@ -209,6 +235,11 @@ if ('IntersectionObserver' in window) {
     visible = entry.isIntersecting;
     schedule();
   }).observe($('player'));
+  // Start as the setup section enters the viewport, before its first screenshot.
+  new IntersectionObserver(([entry]) => {
+    guideVisible = entry.isIntersecting;
+    if (guideVisible) updateGuide();
+  }, { rootMargin: '0px 0px -1px' }).observe($('setup'));
   const links = document.querySelectorAll('.nav__links a[href^="#"]');
   const nav = new IntersectionObserver(entries => {
     for (const entry of entries) {
@@ -219,7 +250,8 @@ if ('IntersectionObserver' in window) {
   }, { rootMargin: '-30% 0px -69% 0px' });
   nav.observe(document.querySelector('.hero'));
   nav.observe($('setup'));
-}
+} else guideVisible = true;
+window.addEventListener('beforeprint', () => updateGuide(true));
 window.addEventListener('pagehide', () => { visible = false; reset(); });
 window.addEventListener('pageshow', () => { visible = true; schedule(); });
 translate();

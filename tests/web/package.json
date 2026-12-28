@@ -2,7 +2,8 @@
   "name": "diskbeat-web-checks",
   "private": true,
   "scripts": {
-    "test": "node browser.mjs"
+    "test": "node browser.mjs",
+    "test:webkit": "node browser.mjs --webkit"
   },
   "devDependencies": {
     "playwright-core": "1.65.2"

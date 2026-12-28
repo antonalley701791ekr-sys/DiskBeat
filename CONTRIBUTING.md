@@ -61,20 +61,29 @@ The static demo, unit tests and manual checks need no npm packages or API keys. 
 
 ```sh
 node --test tests/web/*.test.mjs
-python -m http.server 8000 --bind 127.0.0.1
+node tests/web/serve.mjs
 ```
 
-- Open [English](http://127.0.0.1:8000/docs/?lang=en) or [简体中文](http://127.0.0.1:8000/docs/?lang=zh). Check both themes at phone and desktop widths. / 检查两种语言、两种主题和手机与桌面宽度。
-- [Browser checks](http://127.0.0.1:8000/tests/web/browser.html) use a silent WAV generated in memory. Expect `PASS` in the tab title. Test again with reduced motion. / 浏览器检查使用内存生成的静音 WAV；预期标签页标题变为 `PASS`。开启「减少动态效果」后再试一次。
+- Open the English and Chinese URLs printed by the server. Check both themes at phone and desktop widths. Press Ctrl+C to stop. / 用服务输出的中英文链接检查两种主题和手机、桌面宽度。按 Ctrl+C 停止服务。
+- Open the **Manual checks** URL. Expect `PASS` in the tab title. `PASS (silent only)` means Web Audio is unavailable and playback tests were skipped. Repeat with reduced motion. / 打开 **Manual checks** 链接，预期标题为 `PASS`。`PASS (silent only)` 表示缺少 Web Audio，未验证音频播放。开启「减少动态效果」后再试一次。
 - The demo starts silent. Click **Play 8s beat** for an audible sample. It should play once and drive the same analyser as a local file. / 网页初始无声。点「试听 8 秒」后应只播放一遍，与本地文件共用同一套频谱分析。桌面版的无声试演不变。
 - Use only your own audio for manual testing. Try seeking, replacing a file, and returning to the silent demo. Do not add uploads, remote playback, recording or analytics. / 手动验证请使用自己的音频，测试跳转、切歌和返回无声试演。请勿加入上传、远程播放、录音或统计脚本。
 
-To run the same automated browser checks as CI, use an installed Google Chrome. The only npm package is a test driver, not part of the site. The runner starts its own loopback server, mutes Chrome and checks keyboard and touch playback, reduced motion, file handling and recovery after a failed load. / 自动化检查与 CI 一致，需要已安装的 Google Chrome。唯一的 npm 包仅用于驱动测试，不随网页发布。脚本自行启动本地服务，静音运行，检查键盘与触屏播放、减少动态效果、文件操作及加载失败重试。
+The automated checks start their own local server. The only npm package is a test driver, not part of the site. Chrome (already installed) runs muted and checks real decoding, keyboard and touch playback, reduced motion and file handling. / 自动化检查自行启动本地服务，唯一的 npm 包只用于测试。脚本静音运行已安装的 Google Chrome，检查实际解码、键盘与触屏播放、减少动态效果及文件操作。
 
 ```sh
 npm --prefix tests/web ci --ignore-scripts --no-audit --no-fund
 npm --prefix tests/web test
 ```
+
+CI checks guide requests, language switches, pinned screenshots and recovery in Chrome and Playwright WebKit. The guide should not fetch screenshots until you scroll to it, apart from the small player preview. To repeat the WebKit checks after `npm ci` (on Linux, CI also uses `--with-deps` for system libraries): / CI 用 Chrome 和 Playwright WebKit 检查指南请求、切换语言、分步截图与异常恢复。除了播放器的小预览，滚到指南前不应下载截图。执行上述 `npm ci` 后可这样复测 WebKit（Linux CI 还用 `--with-deps` 安装系统库）：
+
+```sh
+node tests/web/node_modules/playwright-core/cli.js install webkit
+npm --prefix tests/web run test:webkit
+```
+
+WebKit checks do not test Safari audio. On an actual phone, note the device, OS and browser version, try the beat, pause and replay, then pick a local file and return to the silent demo. / WebKit 检查不能替代 Safari 音频实测。用真机时请记录设备、系统和浏览器版本，试听节拍、暂停、重播，再选择本机音频并返回无声试演。
 
 Regenerate the six instrument rows and small guide images on Windows with the .NET SDK and Pillow. Use a temporary output file for the full-color export. / 在 Windows 上安装 .NET SDK 和 Pillow，先将原始图标导出到临时文件，再生成网页用的六行图标和小尺寸指南图片：
 

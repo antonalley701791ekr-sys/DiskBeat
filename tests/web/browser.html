@@ -66,9 +66,15 @@
     check('Windows theme', $('drives').innerText.includes('Local Disk (C:)') && $('windows').ariaPressed === 'true');
     $('language').click();
     check('Chinese', $('source').textContent === '无声试演' && win.location.search === '?lang=zh');
-    check('localized guide', doc.querySelector('[data-src-zh]').parentElement.href.endsWith('start-zh.png'));
+    check('localized guide', doc.querySelector('[data-src-zh]').href.endsWith('start-zh.png'));
     $('band').click();
     check('Disk Band', $('drives').innerText.includes('底鼓 (C:)'));
+    if (typeof (win.AudioContext || win.webkitAudioContext) !== 'function') {
+      check('silent fallback', $('sample').hidden && $('choose').hidden && doc.querySelector('.hero__lead').textContent.includes('Web Audio'));
+      results.textContent = `${passes.length} checks passed. No Web Audio: playback and file tests skipped.`;
+      document.title = 'PASS (silent only)';
+      return;
+    }
     function select(file, drop = false) {
       const transfer = new win.DataTransfer();
       transfer.items.add(file);

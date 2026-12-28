@@ -1,28 +1,10 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
-import { createServer } from 'node:http';
-import { extname } from 'node:path';
-import { chromium } from 'playwright-core';
+import { startServer } from './serve.mjs';
+import { chromium, webkit } from 'playwright-core';
+import { checkGuide, checkFallbacks } from './guide.mjs';
 import { sampleBeat } from '../../docs/demo/beat.mjs';
 
-// Serve only the static site and its existing manual checks on an ephemeral loopback port.
-const types = { '.html': 'text/html', '.css': 'text/css', '.js': 'text/javascript',
-  '.mjs': 'text/javascript', '.png': 'image/png', '.woff2': 'font/woff2' };
-const server = createServer(async (req, res) => {
-  const { pathname } = new URL(req.url, 'http://localhost');
-  const type = types[extname(pathname)];
-  if (req.method !== 'GET' || !type || !(pathname.startsWith('/docs/') || pathname === '/tests/web/browser.html')) {
-    return res.writeHead(404).end();
-  }
-  try {
-    const body = await readFile(new URL('../..' + pathname, import.meta.url));
-    res.writeHead(200, { 'Content-Type': type }).end(body);
-  } catch {
-    res.writeHead(404).end();
-  }
-});
-await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
-const origin = `http://127.0.0.1:${server.address().port}`;
+const { server, origin } = await startServer();
 const url = lang => `${origin}/docs/index.html?lang=${lang}`;
 
 async function checkDemo(browser, width, height, lang, reduced) {
@@ -139,13 +121,15 @@ async function checkDemo(browser, width, height, lang, reduced) {
 
 async function checkRecovery(browser) {
   const page = await browser.newPage();
-  await page.route('**/demo/player.mjs', route => route.abort(), { times: 1 });
+  // A failed modulepreload can be retried by the script tag in WebKit.
+  await page.route('**/demo/player.mjs', route => route.abort());
   await page.goto(url('zh'));
   await page.locator('#retry').waitFor({ timeout: 10000 });
   assert.ok(await page.locator('#choose').isHidden());
   assert.ok(await page.locator('.hero .btn--primary').isVisible());
+  await page.unroute('**/demo/player.mjs');
   await page.locator('#retry').click();
-  await page.locator('#sample').waitFor({ timeout: 10000 });
+  await page.locator('#play').waitFor({ timeout: 10000 });
   assert.equal(await page.locator('#source').textContent(), '无声试演');
   await page.close();
   console.log('PASS failed module: static preview, Windows link and retry to silent demo');
@@ -153,12 +137,19 @@ async function checkRecovery(browser) {
 
 let browser;
 try {
-  browser = await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] });
-  console.log(`Chrome ${browser.version()}`);
-  await checkDemo(browser, 1440, 900, 'en', false);
-  await checkDemo(browser, 390, 844, 'en', false);
-  await checkDemo(browser, 375, 667, 'zh', true);
-  await checkDemo(browser, 320, 568, 'en', true);
+  const useWebKit = process.argv.includes('--webkit');
+  browser = useWebKit ? await webkit.launch() : await chromium.launch({ channel: 'chrome', args: ['--mute-audio'] });
+  console.log(`${useWebKit ? 'WebKit' : 'Chrome'} ${browser.version()}`);
+  await checkGuide(browser, origin, 1440, 900, 'en');
+  await checkGuide(browser, origin, 390, 844, 'zh');
+  await checkFallbacks(browser, origin);
+  // Some WebKit ports ship without Web Audio. Chrome must actually decode and play.
+  if (!useWebKit) {
+    await checkDemo(browser, 1440, 900, 'en', false);
+    await checkDemo(browser, 390, 844, 'en', false);
+    await checkDemo(browser, 375, 667, 'zh', true);
+    await checkDemo(browser, 320, 568, 'en', true);
+  }
   await checkRecovery(browser);
 } finally {
   await browser?.close();

@@ -25,3 +25,17 @@ test('the native sprite atlas contains six rows of eleven square frames', () => 
   assert.equal(atlas.readUInt32BE(16), 11 * 112);
   assert.equal(atlas.readUInt32BE(20), 6 * 112);
 });
+
+test('both languages have full-size guide images and matching 560px thumbnails', () => {
+  const links = [...page.matchAll(/<a class="mo-pc__visual" href="([^"]+)" data-src-zh="([^"]+)" data-width="(\d+)" data-height="(\d+)"/g)];
+  assert.equal(links.length, 3);
+  for (const [, en, zh, width, height] of links) {
+    for (const src of [en, zh]) {
+      const image = readFileSync(new URL(src, root));
+      assert.equal(image.readUInt32BE(16), Number(width), src);
+      assert.equal(image.readUInt32BE(20), Number(height), src);
+      const thumb = src.split('/').pop().replace('.png', '-small.png');
+      assert.equal(readFileSync(new URL('demo/' + thumb, root)).readUInt32BE(16), 560, thumb);
+    }
+  }
+});

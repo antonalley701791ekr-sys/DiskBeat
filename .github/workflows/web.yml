@@ -28,3 +28,8 @@ jobs:
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
           npm test
+      - name: Exercise the localized guide and fallbacks in WebKit
+        working-directory: tests/web
+        run: |
+          node node_modules/playwright-core/cli.js install --with-deps webkit
+          npm run test:webkit
