@@ -36,6 +36,7 @@ internal sealed class Program : IDisposable
     public string Status => store.Error ?? (Paused ? Strings.PausedStatus : tracker.NeedsTiles ? Strings.ChooseTiles :
         tracker.Current != null ? tracker.Status :
         LastLayout != null ? string.Format(Strings.LastLayout, LastLayout.Dpi, LastLayout.Tiles.Length) : Strings.WaitingForTiles);
+    public bool SettingsReadOnly => store.IsReadOnly;
     public string KeyStatus => commands.Status;
     public double Fps { get; private set; }
     public double LastActiveFps { get; private set; }

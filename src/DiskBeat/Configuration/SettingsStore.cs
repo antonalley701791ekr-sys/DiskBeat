@@ -117,9 +117,9 @@ internal sealed class SettingsStore : IDisposable
     readonly string path;
     readonly DispatcherTimer timer = new() { Interval = TimeSpan.FromMilliseconds(400) };
     Preferences? pending;
-    bool malformed;
-    Func<string>? error;
-    public string? Error => error?.Invoke();
+    bool malformed, writeFailed;
+    public bool IsReadOnly { get; private set; }
+    public string? Error => IsReadOnly ? Strings.SettingsReadOnly : writeFailed ? Strings.WriteError : malformed ? Strings.ReadError : null;
     public bool FirstRun { get; private set; }
     public SettingsStore(string? file = null)
     {
@@ -129,7 +129,7 @@ internal sealed class SettingsStore : IDisposable
 
     public Preferences Load()
     {
-        FirstRun = false;
+        FirstRun = IsReadOnly = malformed = writeFailed = false;
         try
         {
             var p = JsonSerializer.Deserialize<Preferences>(File.ReadAllText(path), Json) ?? throw new JsonException();
@@ -144,13 +144,16 @@ internal sealed class SettingsStore : IDisposable
         catch (Exception e) when (e is JsonException or IOException or UnauthorizedAccessException)
         {
             malformed = e is JsonException;
-            error = () => Strings.ReadError;
+            // A sharing violation can clear before the next autosave. Never let
+            // defaults replace a profile we did not actually read.
+            IsReadOnly = !malformed;
             return Preferences.Fresh();
         }
     }
 
     public void Schedule(Preferences value)
     {
+        if (IsReadOnly) { return; }
         pending = value;
         timer.Stop();
         timer.Start();
@@ -159,7 +162,7 @@ internal sealed class SettingsStore : IDisposable
     public void Flush()
     {
         timer.Stop();
-        if (pending == null)
+        if (pending == null || IsReadOnly)
         {
             return;
         }
@@ -175,9 +178,9 @@ internal sealed class SettingsStore : IDisposable
             File.WriteAllText(path + ".tmp", JsonSerializer.Serialize(pending, Json));
             File.Move(path + ".tmp", path, true);
             pending = null;
-            error = null;
+            writeFailed = false;
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { error = () => Strings.WriteError; }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { writeFailed = true; }
     }
 
     public void Dispose() => Flush();

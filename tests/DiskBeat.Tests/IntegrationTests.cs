@@ -9,6 +9,7 @@ internal static partial class Program
     static partial void MoreTests()
     {
         PreferenceTests();
+        LockedSettingsTests();
         InstrumentTests();
         CaptureLifecycleTests();
         VirtualTileTests();
@@ -80,6 +81,9 @@ internal static partial class Program
                 pref.Validate();
                 store.Schedule(pref);
                 store.Flush();
+                var backupPath = Directory.GetFiles(Path.GetDirectoryName(path)!, Path.GetFileName(path) + ".invalid-*").Single();
+                Assert(File.ReadAllText(backupPath) == "{invalid" && !store.IsReadOnly && store.Error == null,
+                    "malformed JSON is still backed up before replacement");
                 var read = store.Load();
                 Assert(read.Drive("A:").VirtualSizeGb == null && read.VirtualSizeGb("V1:") == 128 && read.VirtualSizeGb("V2:") == 65536
                     && read.VirtualSizeGb("V3:") == 1 && read.VirtualSizeGb("V4:") == 500, "persist bounded per-virtual-drive capacities only");
@@ -127,6 +131,43 @@ internal static partial class Program
             Assert(Math.Abs(prev - 16000) < .01, "full spectrum");
         }
     }
+    static void LockedSettingsTests()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"DiskBeat-busy-{Guid.NewGuid()}.json");
+        const string original = """{"Mode":"Stereo","DiskBand":true,"VirtualDriveCount":3}""";
+        try
+        {
+            File.WriteAllText(path, original);
+            using (var store = new SettingsStore(path))
+            {
+                Preferences temporary;
+                using (File.Open(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+                {
+                    temporary = store.Load();
+                    Assert(store.IsReadOnly && store.Error == Strings.SettingsReadOnly && !store.FirstRun && !temporary.DiskBand, "a locked profile is not a first launch");
+                }
+                // The original is writable again by the time the first edit is saved.
+                temporary.Mode = Mode.Battle;
+                store.Schedule(temporary);
+                store.Flush();
+                Assert(File.ReadAllText(path) == original && store.Error != null, "never overwrite an unread profile after the lock clears");
+                store.Schedule(Preferences.Fresh());
+            }
+            Assert(File.ReadAllText(path) == original && !File.Exists(path + ".tmp"), "reset and quit also preserve an unread profile");
+            using (var next = new SettingsStore(path))
+            {
+                var saved = next.Load();
+                Assert(saved.Mode == Mode.Stereo && saved.DiskBand && saved.VirtualDriveCount == 3 && next.Error == null,
+                    "restart recovers the original profile");
+                saved.VirtualDriveCount = 4;
+                next.Schedule(saved);
+            }
+            using var check = new SettingsStore(path);
+            Assert(check.Load().VirtualDriveCount == 4, "a successful read re-enables normal saving");
+        }
+        finally { File.Delete(path); }
+    }
+
     static void CaptureLifecycleTests()
     {
         // Stand in for a blocking WASAPI session. No audio endpoint is needed on CI.

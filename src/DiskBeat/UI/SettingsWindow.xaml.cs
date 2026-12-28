@@ -230,7 +230,7 @@ internal partial class SettingsWindow : Window
         Choose(Strings.PauseShortcut, Enumerable.Range(1, 7).Select(i => "F" + i).ToArray(), P.PauseKey - 1, i => { P.PauseKey = i + 1; Dispatcher.InvokeAsync(Reload); }, 100);
         Note(host.KeyStatus + "\n" + Strings.ShortcutHelp);
         TitleRow(Strings.LocalSettings);
-        Note(Strings.SaveHint);
+        Note(host.SettingsReadOnly ? Strings.SettingsReadOnly : Strings.SaveHint);
         Buttons((Strings.Reset, () =>
         {
             if (MessageBox.Show(this, Strings.ResetPrompt, Strings.Reset, MessageBoxButton.OKCancel) == MessageBoxResult.OK)
