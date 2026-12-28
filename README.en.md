@@ -15,7 +15,7 @@
 
 ## Download and run
 
-| Windows architecture | Portable ZIP | MSI installer |
+| Windows architecture | Portable ZIP | MSI installer (wizard language) |
 | --- | --- | --- |
 | x64 (most PCs) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64.msi) |
 | x86 (32-bit) | [Download ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-portable.zip) | [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-en-US.msi) · [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86.msi) |
@@ -29,12 +29,11 @@ On most PCs, choose the **x64 portable ZIP**, extract it and run `DiskBeat.exe`.
 New profiles leave Explorer's view and device order alone. Automatic Tiles view and hiding other devices are opt-in under **General**. Upgrades keep your saved choices.
 
 <details>
-<summary>Installer options, upgrades and SHA-256 verification</summary>
+<summary>Switching from ZIP to MSI, upgrades, uninstalling and SHA-256 verification</summary>
 
-- **Portable:** Extract the ZIP and run `DiskBeat.exe`.
-- **Installer:** Enter a full path or click **Change** to choose a dedicated folder your account can write to, such as `D:\Apps\DiskBeat`. The default is `%LOCALAPPDATA%\DiskBeat`. The final screen shows the selected folder and lets you launch DiskBeat. You can also open it from the Start menu.
-
-Upgrades prefill the previous folder. If you use **Start when I sign in to Windows**, turn it off in the old copy before moving to a different folder, then turn it back on in the new copy. Changing folders or uninstalling keeps your settings.
+- **Folder and language:** The MSI installs for your Windows account. The default is `%LOCALAPPDATA%\DiskBeat`. Enter the full path or click **Change** to choose a dedicated folder you can write to, such as `D:\Apps\DiskBeat`. The download language applies to the wizard only. The app defaults to your system language; switch under **General → Interface language**.
+- **Switching from ZIP to MSI:** Both use `%LOCALAPPDATA%\DiskBeat\settings.json`. No need to copy settings. Right-click the tray icon and choose **Exit DiskBeat** before installing, then launch from the Start menu. Closing settings alone leaves the old copy running. Choose a different folder from the extracted ZIP so the two copies do not overwrite each other.
+- **Moving or uninstalling:** If you use **Start when I sign in to Windows**, turn it off in the old copy first. Upgrades prefill the previous folder. Re-enable startup in the new copy after moving. Uninstall the MSI from **Apps** in Windows Settings. Your profile stays in place.
 
 To verify a download, run `Get-FileHash .\DiskBeat-1.4.0-win-x64-portable.zip -Algorithm SHA256` in PowerShell, substituting your file name. Compare the result with [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/SHA256SUMS.txt).
 

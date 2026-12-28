@@ -44,6 +44,17 @@ Optional hardware test: with a working playback device, run `dotnet run --projec
 
 When editing diagnostics, keep reports limited to typed status values and counts. Never include raw device or drive information. The clipboard must receive exactly what the user reviewed. / 调整诊断功能时，摘要只允许包含预定的技术字段和计数，不能包含设备和磁盘原始信息。复制内容必须与已预览的文本一致。
 
+## Installer checks · 安装包验证
+
+With PowerShell 7 on Windows, build both architectures and languages, then inspect the MSI databases **without installing anything**. This checks the version and platform, upgrade order, per-user scope and wizard launch condition. / 在 Windows 上用 PowerShell 7 构建四个 MSI，随后以**只读方式**检查版本、架构、升级顺序、当前用户安装范围和完成页启动条件，不会安装应用。
+
+```powershell
+.\installer\build.ps1 -Culture zh-CN,en-US
+.\installer\test-msi.ps1
+```
+
+[Windows installer CI](https://github.com/antonalley701791ekr-sys/DiskBeat/actions/workflows/installer.yml) runs the install and uninstall steps only on a disposable GitHub-hosted Windows runner. It uses a synthetic profile, moves the installation to a folder containing spaces and Chinese characters, switches languages and architectures at the same version, and checks the program, Start menu shortcut and profile after each step. Silent setup does not exercise the interactive wizard. / 安装和卸载实测仅在 GitHub 托管的临时 Windows 环境中运行。使用模拟配置，改装到含空格和中文的目录，同版本切换向导语言和架构，逐步检查程序、开始菜单快捷方式与个人配置。静默安装不能替代交互式向导实测。
+
 ## Browser demo · 网页试演
 
 The demo is static. No npm install or API keys are needed. From the repository root, run these checks with Node 22+ and serve the files over local HTTP (ES modules do not work over `file:`). / 试演是纯静态页面，无须安装 npm 依赖或配置密钥。在仓库根目录用 Node 22+ 检查，再通过本地 HTTP 打开，不能直接双击 HTML 文件。

@@ -15,7 +15,7 @@
 
 ## 下载与运行
 
-| Windows 架构 | 免安装版（解压后运行 `DiskBeat.exe`） | MSI 安装版（当前用户，含开始菜单快捷方式） |
+| Windows 架构 | 免安装版（解压后运行 `DiskBeat.exe`） | MSI 安装版（选择向导语言） |
 | --- | --- | --- |
 | x64（多数电脑） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x64-en-US.msi) |
 | x86（32 位） | [下载 ZIP](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-portable.zip) | [简体中文](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86.msi) · [English](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/DiskBeat-1.4.0-win-x86-en-US.msi) |
@@ -29,11 +29,11 @@
 新配置默认保留资源管理器的视图和设备顺序。「常规」里的自动切换平铺、隐藏其他设备均可自行开启。升级会保留已保存的选择。
 
 <details>
-<summary>安装位置、升级与 SHA-256 校验</summary>
+<summary>从 ZIP 换到 MSI、升级、卸载与 SHA-256 校验</summary>
 
-**选择安装位置**：在 MSI 向导的「目标文件夹」页输入完整路径，或点「更改」选择当前用户可写的专用目录，如 `D:\Apps\DiskBeat`。默认位置是 `%LOCALAPPDATA%\DiskBeat`。完成页会显示最终路径，可直接启动 DiskBeat，以后也能从开始菜单打开。
-
-**升级时换目录**：向导会预填旧位置。如果已开启「登录 Windows 时启动」，请先在旧版中关闭，换目录装好后再开启。更换目录或卸载都不会删除个人设置。
+- **安装位置和语言**：MSI 仅为当前用户安装，默认目录是 `%LOCALAPPDATA%\DiskBeat`。可在「目标文件夹」页输入完整路径（如 `D:\Apps\DiskBeat`），或点「更改」选择可写的专用目录。下载表里的语言只决定安装向导的语言。应用首次默认跟随系统，可在 **常规 → 界面语言** 切换。
+- **从 ZIP 换到 MSI**：两者共用 `%LOCALAPPDATA%\DiskBeat\settings.json`，不用复制配置。请右键托盘图标，选择 **退出 DiskBeat**，再安装并从开始菜单启动。仅关闭设置窗口不算退出，重新打开时可能仍是旧版。请选择和 ZIP 解压位置不同的目录，避免两份程序相互覆盖。
+- **换目录或卸载**：如果已开启「登录 Windows 时启动」，先在旧版中关闭。升级向导会预填原目录；换目录后请在新版重新开启。卸载 MSI 请从 Windows 的「应用」设置操作，个人配置会保留。
 
 可用 PowerShell 的 `Get-FileHash .\文件名 -Algorithm SHA256` 与 [SHA256SUMS.txt](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/download/v1.4.0/SHA256SUMS.txt) 核对下载文件。
 
