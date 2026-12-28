@@ -96,8 +96,14 @@ function Test-Installed($Name, $Expected, [switch]$Move) {
     $source = Join-Path $Directory "$version/win-$($package.Arch)/DiskBeat.exe"
     if ((Get-FileHash -LiteralPath $exe).Hash -ne (Get-FileHash -LiteralPath $source).Hash) { throw "Incorrect executable after $Name" }
     if (!(Test-Path -LiteralPath $shortcut -PathType Leaf)) { throw "Missing shortcut after $Name" }
-    $link = (New-Object -ComObject WScript.Shell).CreateShortcut($shortcut)
-    if ($link.TargetPath -ne $exe -or $link.Arguments -ne '--settings') { throw "Broken Start menu shortcut after $Name" }
+    # WScript.Shell converts target paths through the ANSI code page. Read the
+    # Unicode link via Explorer so non-ASCII install folders survive unchanged.
+    $shell = New-Object -ComObject Shell.Application
+    $menu = $shell.NameSpace([Environment]::GetFolderPath('Programs'))
+    $link = $menu.ParseName('DiskBeat.lnk').GetLink()
+    if ($link.Path -ne $exe -or $link.Arguments -ne '--settings') {
+        throw "Broken Start menu shortcut after ${Name}: expected '$exe --settings', got '$($link.Path) $($link.Arguments)'"
+    }
     if ((Get-FileHash -LiteralPath $profileFile).Hash -ne $profileHash) { throw "Profile changed after $Name" }
     Write-Host "PASS: $Name, one product, expected directory, executable, shortcut and intact settings."
 }
