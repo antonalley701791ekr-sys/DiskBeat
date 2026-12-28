@@ -15,6 +15,7 @@ internal partial class SettingsWindow : Window
     TextBlock? modeInfo, debugDetails, previewText;
     ProgressBar? previewBar;
     QuickStartPage? quickStart;
+    DiagnosticPanel? checks;
     BandPreview? bandPreview;
     Button? rehearse;
     TextBlock? rehearsalStep;
@@ -73,6 +74,7 @@ internal partial class SettingsWindow : Window
             host.ToggleRehearsal();
         }
         quickStart = null;
+        checks = null;
         Heading.Text = (string)Sections.SelectedItem;
         Body.Children.Clear();
         meters.Clear();
@@ -462,9 +464,12 @@ internal partial class SettingsWindow : Window
 
     void Diagnostics()
     {
+        checks = new DiagnosticPanel(() => Sections.SelectedIndex = (int)SettingsPage.Audio, host.Recheck, Clipboard.SetText);
+        Body.Children.Add(checks);
+        TitleRow(Strings.CheckPosition);
         debugToggle = Toggle(Strings.DebugBounds, host.Debug, _ => host.Command(2), false);
         Note(Strings.DebugHint);
-        Buttons((Strings.DetectAgain, host.Recheck), (Strings.ManualCalibration, () => host.ArmCalibration(null)), (Strings.ClearCalibrations, () =>
+        Buttons((Strings.ManualCalibration, () => host.ArmCalibration(null)), (Strings.ClearCalibrations, () =>
         {
             if (MessageBox.Show(this, Strings.ClearPrompt, Strings.AutoPosition, MessageBoxButton.OKCancel) == MessageBoxResult.OK)
             {
@@ -530,6 +535,7 @@ internal partial class SettingsWindow : Window
         Output.Text = host.Device;
         var f = host.Frame;
         UpdateRehearsal();
+        checks?.Update(host.Check(now));
         for (int i = 0; i < meters.Count; i++)
         {
             var band = Band.Auto(Math.Max(0, i - 1), 4);
@@ -540,7 +546,7 @@ internal partial class SettingsWindow : Window
         }
         if (debugDetails != null)
         {
-            debugDetails.Text = host.LastLayout is { } l
+            debugDetails.Text = host.DetectedLayout is { } l
                 ? string.Join("\n", l.Tiles.Select(t => string.Format(Strings.TileDetails, t.DisplayLabel, t.MethodLabel,
                     l.Dpi, t.Bar.Width, t.Bar.Height, t.Text.Width, t.Text.Height)))
                 : Strings.NoVisibleDrives;

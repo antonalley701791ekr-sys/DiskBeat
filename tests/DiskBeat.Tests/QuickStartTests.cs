@@ -75,6 +75,8 @@ internal static partial class Program
                 Find<CheckBox>("AutoTiles").IsChecked = true;
                 Click("AutoTiles");
                 Assert(changes == 2 && scans == 1 && p.AutoTiles && !p.HideOtherDevices, "view change is opt-in and does not hide devices");
+                Click("Diagnostics");
+                Assert(destination == SettingsPage.Diagnostics && changes == 2 && scans == 1, "troubleshooting link never changes settings");
                 Click("Drives");
                 Assert(destination == SettingsPage.Drives, "shortcut to virtual drive settings");
                 Click("Appearance");

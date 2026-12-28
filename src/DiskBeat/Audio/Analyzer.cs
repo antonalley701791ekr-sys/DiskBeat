@@ -21,6 +21,14 @@ internal sealed class AudioFrame
     }
 
     public bool Audible(long now) => LastSound != 0 && now - LastSound < 105;
+    public PlaybackCheck CheckSignal(long now, double silence)
+    {
+        if (Presence(now, silence) > 0) { return PlaybackCheck.Detected; }
+        // Analyze stamps every buffer but advances LastSound only above the gate.
+        // A device that has stopped delivering buffers must not look like quiet music.
+        return Rms > 0 && Stamp != LastSound && now - Stamp <= 115 ? PlaybackCheck.BelowGate : PlaybackCheck.Quiet;
+    }
+
     public double Presence(long now, double timeout)
     {
         if (LastSound == 0)

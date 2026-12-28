@@ -75,7 +75,7 @@
   <data name="DefaultOutput" xml:space="preserve"><value>跟随系统默认输出</value></data>
   <data name="AudioIdle" xml:space="preserve"><value>音频分析待机中</value></data>
   <data name="ChooseTiles" xml:space="preserve"><value>已打开「此电脑」，请选择「查看 → 平铺」。</value></data>
-  <data name="Connecting" xml:space="preserve"><value>正在连接默认输出…</value></data>
+  <data name="Connecting" xml:space="preserve"><value>正在连接播放设备…</value></data>
   <data name="WaitingForOutput" xml:space="preserve"><value>等待可用输出</value></data>
   <data name="AudioHint" xml:space="preserve"><value>只分析播放输出，不使用麦克风。音频仅在内存中处理。</value></data>
   <data name="AutoGain" xml:space="preserve"><value>自动增益 · 按频段独立调节</value></data>
@@ -176,6 +176,37 @@
   <data name="SwitchInterval" xml:space="preserve"><value>轮换间隔</value></data>
   <data name="Seconds" xml:space="preserve"><value> 秒</value></data>
 
+  <data name="QuickCheck" xml:space="preserve"><value>没有律动？</value></data>
+  <data name="CheckComputer" xml:space="preserve"><value>此电脑</value></data>
+  <data name="CheckOverlay" xml:space="preserve"><value>律动</value></data>
+  <data name="CheckTest" xml:space="preserve"><value>正在运行无声测试，暂不检测实际播放的声音。</value></data>
+  <data name="CheckUnavailable" xml:space="preserve"><value>播放设备不可用。请重新连接，或在「音频」中切换设备。</value></data>
+  <data name="CheckQuiet" xml:space="preserve"><value>未检测到声音。请播放音乐并在「音频」中核对播放设备。</value></data>
+  <data name="CheckGate" xml:space="preserve"><value>声音低于噪声门。请在「音频」中调低噪声门。</value></data>
+  <data name="CheckDetected" xml:space="preserve"><value>已检测到播放声音。</value></data>
+  <data name="CheckSuspended" xml:space="preserve"><value>磁盘检测已暂停。</value></data>
+  <data name="CheckNoDrives" xml:space="preserve"><value>未找到磁盘。请展开「设备和驱动器」，再点「重新检测」。</value></data>
+  <data name="CheckScroll" xml:space="preserve"><value>请滚动窗口，让至少一块磁盘完整显示。</value></data>
+  <data name="CheckLocate" xml:space="preserve"><value>未定位到容量条。请先点「重新检测」，仍无效时用下方的「手动校准」。</value></data>
+  <data name="CheckDisabled" xml:space="preserve"><value>在「磁盘」中选择一块可见的磁盘，勾选「参与律动」。</value></data>
+  <data name="CheckPartial" xml:space="preserve"><value>部分容量条未定位。可使用下方的「手动校准」。</value></data>
+  <data name="CheckReady" xml:space="preserve"><value>完整显示 {1} 块磁盘，其中 {0} 块可参与律动。</value></data>
+  <data name="CheckOpen" xml:space="preserve"><value>请打开「此电脑」，选择「查看 → 平铺」，保持窗口可见。</value></data>
+  <data name="CheckCalibrating" xml:space="preserve"><value>请完成或取消校准，恢复律动。</value></data>
+  <data name="CheckPaused" xml:space="preserve"><value>已暂停。点左侧「开启律动」即可恢复。</value></data>
+  <data name="CheckOutlines" xml:space="preserve"><value>请取消勾选下方的定位框，恢复律动。</value></data>
+  <data name="CheckVisuals" xml:space="preserve"><value>请在「外观」中开启容量槽或数字动画，或选择「磁盘乐队」。</value></data>
+  <data name="CheckForeground" xml:space="preserve"><value>后台律动已关闭，请将「此电脑」切到前台。</value></data>
+  <data name="CheckActive" xml:space="preserve"><value>已开启，资源管理器在后台时也能律动。</value></data>
+  <data name="CheckAudio" xml:space="preserve"><value>音频设置</value></data>
+  <data name="CheckPosition" xml:space="preserve"><value>磁盘定位</value></data>
+  <data name="PreviewReport" xml:space="preserve"><value>预览反馈摘要</value></data>
+  <data name="HideReport" xml:space="preserve"><value>收起摘要</value></data>
+  <data name="CopyReport" xml:space="preserve"><value>复制摘要</value></data>
+  <data name="ReportCopied" xml:space="preserve"><value>已复制</value></data>
+  <data name="RefreshReport" xml:space="preserve"><value>刷新摘要</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>只复制上方文字，不含路径、设备名或卷标。不会自动发送到 GitHub。</value></data>
+  <data name="ReportCopyFailed" xml:space="preserve"><value>剪贴板正忙。已选中摘要，请按 Ctrl+C 或重试复制。</value></data>
   <data name="DebugBounds" xml:space="preserve"><value>显示磁盘、容量条、文字定位框</value></data>
   <data name="DebugHint" xml:space="preserve"><value>在「此电脑」平铺视图中查看。绿色为容量条，黄色为文字，粉色为磁盘项。</value></data>
   <data name="DetectAgain" xml:space="preserve"><value>重新检测</value></data>

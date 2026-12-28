@@ -79,7 +79,8 @@ internal sealed class QuickStartPage : StackPanel
         };
         Children.Add(tiles);
         var links = new WrapPanel { Margin = new Thickness(0, 10, 0, 1) };
-        foreach (var (text, page) in new[] { (Strings.QuickCustomize, SettingsPage.Appearance), (Strings.QuickVirtual, SettingsPage.Drives) })
+        foreach (var (text, page) in new[] { (Strings.QuickCustomize, SettingsPage.Appearance),
+            (Strings.QuickVirtual, SettingsPage.Drives), (Strings.QuickCheck, SettingsPage.Diagnostics) })
         {
             var button = new Button { Name = page.ToString(), Content = text };
             button.Click += (_, _) => navigate(page);

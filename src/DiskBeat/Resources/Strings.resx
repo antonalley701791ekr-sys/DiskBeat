@@ -75,7 +75,7 @@
   <data name="DefaultOutput" xml:space="preserve"><value>System default output</value></data>
   <data name="AudioIdle" xml:space="preserve"><value>Audio analysis is idle</value></data>
   <data name="ChooseTiles" xml:space="preserve"><value>This PC is open. Choose View → Tiles.</value></data>
-  <data name="Connecting" xml:space="preserve"><value>Connecting to default output…</value></data>
+  <data name="Connecting" xml:space="preserve"><value>Connecting to audio output…</value></data>
   <data name="WaitingForOutput" xml:space="preserve"><value>Waiting for an output device</value></data>
   <data name="AudioHint" xml:space="preserve"><value>Only playback audio is analyzed, never the microphone. Audio stays in memory.</value></data>
   <data name="AutoGain" xml:space="preserve"><value>Adjust gain automatically for each band</value></data>
@@ -176,6 +176,37 @@
   <data name="SwitchInterval" xml:space="preserve"><value>Switch interval</value></data>
   <data name="Seconds" xml:space="preserve"><value> s</value></data>
 
+  <data name="QuickCheck" xml:space="preserve"><value>No movement?</value></data>
+  <data name="CheckComputer" xml:space="preserve"><value>This PC</value></data>
+  <data name="CheckOverlay" xml:space="preserve"><value>Animation</value></data>
+  <data name="CheckTest" xml:space="preserve"><value>Silent test running. Live playback is not being checked.</value></data>
+  <data name="CheckUnavailable" xml:space="preserve"><value>Output unavailable. Reconnect it or select another device in Audio.</value></data>
+  <data name="CheckQuiet" xml:space="preserve"><value>No signal. Play music and check the output device in Audio.</value></data>
+  <data name="CheckGate" xml:space="preserve"><value>Signal below the noise gate. Try lowering Noise gate in Audio.</value></data>
+  <data name="CheckDetected" xml:space="preserve"><value>Playback detected.</value></data>
+  <data name="CheckSuspended" xml:space="preserve"><value>Drive detection is paused.</value></data>
+  <data name="CheckNoDrives" xml:space="preserve"><value>No drive tiles found. Expand Devices and drives, then detect again.</value></data>
+  <data name="CheckScroll" xml:space="preserve"><value>Scroll until a drive tile is fully visible.</value></data>
+  <data name="CheckLocate" xml:space="preserve"><value>No bars located. Try Detect again, then Manual calibration below.</value></data>
+  <data name="CheckDisabled" xml:space="preserve"><value>In Drives, turn on Animate this drive for a visible drive.</value></data>
+  <data name="CheckPartial" xml:space="preserve"><value>Some bars are missing. Use Manual calibration below.</value></data>
+  <data name="CheckReady" xml:space="preserve"><value>Ready to animate: {0} of {1} visible drives.</value></data>
+  <data name="CheckOpen" xml:space="preserve"><value>Open This PC, choose View → Tiles and keep the window visible.</value></data>
+  <data name="CheckCalibrating" xml:space="preserve"><value>Finish or cancel calibration to resume animation.</value></data>
+  <data name="CheckPaused" xml:space="preserve"><value>Paused. Select Resume on the left.</value></data>
+  <data name="CheckOutlines" xml:space="preserve"><value>Turn off the outlines below to see the animation.</value></data>
+  <data name="CheckVisuals" xml:space="preserve"><value>In Appearance, enable bar or text animation, or choose Disk Band.</value></data>
+  <data name="CheckForeground" xml:space="preserve"><value>Bring This PC to the front. Background animation is off.</value></data>
+  <data name="CheckActive" xml:space="preserve"><value>Enabled, including when Explorer is in the background.</value></data>
+  <data name="CheckAudio" xml:space="preserve"><value>Audio settings</value></data>
+  <data name="CheckPosition" xml:space="preserve"><value>Drive alignment</value></data>
+  <data name="PreviewReport" xml:space="preserve"><value>Preview report</value></data>
+  <data name="HideReport" xml:space="preserve"><value>Hide report</value></data>
+  <data name="CopyReport" xml:space="preserve"><value>Copy report</value></data>
+  <data name="ReportCopied" xml:space="preserve"><value>Copied</value></data>
+  <data name="RefreshReport" xml:space="preserve"><value>Refresh snapshot</value></data>
+  <data name="ReportPrivacy" xml:space="preserve"><value>Only the text above is copied. No paths, device names or drive labels. Nothing is sent to GitHub.</value></data>
+  <data name="ReportCopyFailed" xml:space="preserve"><value>Clipboard busy. The text is selected. Try Ctrl+C or copy again.</value></data>
   <data name="DebugBounds" xml:space="preserve"><value>Outline drives, capacity bars and text</value></data>
   <data name="DebugHint" xml:space="preserve"><value>Open This PC in Tiles view. Green outlines mark bars, yellow marks text and pink marks drives.</value></data>
   <data name="DetectAgain" xml:space="preserve"><value>Detect again</value></data>

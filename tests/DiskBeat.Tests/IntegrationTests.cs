@@ -10,6 +10,7 @@ internal static partial class Program
     {
         PreferenceTests();
         LockedSettingsTests();
+        DiagnosticTests();
         InstrumentTests();
         CaptureLifecycleTests();
         VirtualTileTests();
@@ -175,6 +176,7 @@ internal static partial class Program
         using var release = new AutoResetEvent(false);
         using var returned = new AutoResetEvent(false);
         int sessions = 0;
+        var previous = new AudioFrame { LastSound = 1000 };
         using var loop = new Loopback(() =>
         {
             Interlocked.Increment(ref sessions);
@@ -186,8 +188,10 @@ internal static partial class Program
         {
             loop.Restart();
             Assert(loop.Status == Strings.AudioIdle && !opened.WaitOne(100), "no endpoint opened at startup or on an idle device change");
+            Assert(loop.Playback(previous, 1000, 500) == PlaybackCheck.Idle, "an idle session ignores old sound");
             loop.Active = true;
             Assert(opened.WaitOne(3000) && sessions == 1, "audio demand wakes the idle worker");
+            Assert(loop.Playback(previous, 1000, 500) == PlaybackCheck.Connecting, "opening an endpoint is not a confirmed signal");
             loop.Active = false;
             release.Set();
             Assert(returned.WaitOne(3000), "first capture session ended");
@@ -212,20 +216,24 @@ internal static partial class Program
         bool Wait(Func<bool> condition) => SpinWait.SpinUntil(condition, 5500);
         Assert(Wait(Ready), "default endpoint");
         var initial = loop.Status;
+        var frame = new AudioFrame { LastSound = 1000 };
         loop.Options = new("nonexistent-DiskBeat-test", new(-65, 1));
         loop.Restart();
         Assert(Wait(() => loop.Status.StartsWith(Strings.WaitingForOutput)), "missing endpoint");
+        Assert(Wait(() => loop.Playback(frame, 1000, 500) == PlaybackCheck.Unavailable), "an output failure overrides stale frames");
         Console.WriteLine("Unavailable device handled");
         loop.Options = new("", new(-65, 1));
         loop.Restart();
         Assert(Wait(Ready), "default recovery");
-        Console.WriteLine("Default recovery: " + loop.Status);
+        Assert(loop.Playback(frame, 2000, 500) == PlaybackCheck.Quiet && loop.Playback(frame, 1000, 500) == PlaybackCheck.Detected,
+            "the reconnected endpoint distinguishes silence and recent playback");
+        Console.WriteLine("Default output recovered");
         foreach (var device in outputs.Skip(1).Where(x => !initial.Contains(x.Name)).Take(1))
         {
             loop.Options = new(device.Id, new(-65, 1));
             loop.Restart();
             Assert(Wait(() => Ready() && loop.Status.Contains(device.Name)), "second endpoint");
-            Console.WriteLine("Second endpoint: " + loop.Status);
+            Console.WriteLine("Second output connected");
             loop.Options = new("", new(-65, 1));
             loop.Restart();
             Assert(Wait(() => loop.Status == initial), "return to default");

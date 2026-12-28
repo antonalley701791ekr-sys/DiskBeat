@@ -2,6 +2,7 @@ using NAudio.CoreAudioApi;
 using NAudio.Wave;
 namespace DiskBeat.Audio;
 
+internal enum PlaybackCheck { Idle, Connecting, Unavailable, Quiet, BelowGate, Detected, Test }
 internal sealed record Endpoint(string Id, string Name);
 internal sealed record CaptureOptions(string Endpoint, Detection Detection);
 internal sealed class Loopback : IDisposable
@@ -18,8 +19,18 @@ internal sealed class Loopback : IDisposable
     volatile bool stopping, reset;
     public volatile CaptureOptions Options = new("", new(-65, 1));
     volatile string? output, outputError;
-    public string Status => !Active ? Strings.AudioIdle : outputError is { } error
+    public string Status => !Active ? Strings.AudioIdle : reset ? Strings.Connecting : outputError is { } error
         ? $"{Strings.WaitingForOutput} · {error}" : output ?? Strings.Connecting;
+    // Keep localized device names and exception text out of the shareable check.
+    public PlaybackCheck Playback(AudioFrame frame, long now, double silence)
+    {
+        if (!active) { return PlaybackCheck.Idle; }
+        if (reset) { return PlaybackCheck.Connecting; }
+        if (outputError != null) { return PlaybackCheck.Unavailable; }
+        if (output == null) { return PlaybackCheck.Connecting; }
+        return frame.CheckSignal(now, silence);
+    }
+
     volatile bool active;
     public bool Active
     {
