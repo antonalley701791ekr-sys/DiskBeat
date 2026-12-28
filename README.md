@@ -1,6 +1,6 @@
 # DiskBeat
 
-**简体中文** · [English](README.en.md) · [下载 Windows 版](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
+**简体中文** · [English](README.en.md) · [在线试演](https://antonalley701791ekr-sys.github.io/DiskBeat/?lang=zh) · [下载 Windows 版](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
 
 **让 Windows「此电脑」里的磁盘容量条跟着音乐跳动。** C 盘敲鼓，D 盘弹贝斯，其他盘也能加入。只有一块磁盘？加几块虚拟盘就能凑齐一支乐队。
 
@@ -9,7 +9,7 @@
   <img src="docs/diskband.gif" alt="六块示例磁盘响应模拟信号，鼓面弹起、贝斯琴弦振动、钢琴琴键依次亮起。">
 </picture>
 
-*磁盘乐队主题 · 使用模拟信号和示例磁盘。[查看默认的 Windows 外观](#windows-原生外观)。*
+**[用自己的音乐试一试 →](https://antonalley701791ekr-sys.github.io/DiskBeat/?lang=zh)** 无须安装。浏览器版用六块示例磁盘近似展示频谱，可切换上图的「磁盘乐队」和[默认的 Windows 外观](#windows-原生外观)。只在本机播放你选择的音频，不上传文件，不读取真实磁盘。
 
 **不改文件、卷标或实际容量。** 按 `Ctrl + Alt + F9` 即可暂停并查看真实容量。声音只在本机分析，不用麦克风，不保存录音。
 

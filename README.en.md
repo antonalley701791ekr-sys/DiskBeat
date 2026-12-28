@@ -1,6 +1,6 @@
 # DiskBeat
 
-[简体中文](README.md) · **English** · [Download for Windows](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [Changelog](CHANGELOG.en.md) · [MIT](LICENSE)
+[简体中文](README.md) · **English** · [Live demo](https://antonalley701791ekr-sys.github.io/DiskBeat/?lang=en) · [Download for Windows](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/latest) · [Changelog](CHANGELOG.en.md) · [MIT](LICENSE)
 
 **Turn the drive bars in Windows File Explorer into a music visualizer.** A drum hits on C:, a bass string vibrates on D:, and your other drives play along. Only one drive? Add virtual ones for the rest of the band.
 
@@ -9,7 +9,7 @@
   <img src="docs/diskband-en.gif" alt="Six example drives respond to simulated music. The kick pulses, bass strings move and piano keys light up.">
 </picture>
 
-*Disk Band theme · Simulated signals and example drives. [See the default Windows theme](#windows-theme).*
+**[Try your own music →](https://antonalley701791ekr-sys.github.io/DiskBeat/?lang=en)** No installation needed. The browser demo approximates the spectrum on six example drives. Switch between Disk Band (above) and the [default Windows theme](#windows-theme). It plays your chosen audio locally, without uploading files or reading your drives.
 
 **Your files, drive labels and disk space stay untouched.** Press `Ctrl + Alt + F9` to pause and see real capacities. DiskBeat analyzes playback locally, without a microphone or recording.
 
