@@ -4,6 +4,12 @@
 
 Select a version number to download its files and checksums. `1.1.1-updated` is a separate experimental build. The app still reports its version as `1.1.1`.
 
+## [1.3.0](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.3.0) · Quick start and on-demand audio
+
+- New installations open **Quick start** instead of starting invisibly in the tray. Try all six instruments for eight seconds without a song or an Explorer window. The preview never replaces live audio in Explorer.
+- New and reset profiles leave Explorer's view, device visibility and sort order alone. Set **View → Tiles** in This PC or opt into automatic switching. Saved preferences are preserved on upgrade.
+- DiskBeat releases its audio capture session when neither an active overlay nor a live meter needs it. Settings now suggest **View → Tiles** when This PC is open in another view.
+
 ## [1.2.0](https://github.com/antonalley701791ekr-sys/DiskBeat/releases/tag/v1.2.0) · Disk Band
 
 - Choose **Settings → Appearance → Drive theme → Disk Band** to assign kick, bass, vocals, cymbals, piano or electric guitar to real and virtual drives. The theme works with all 10 modes. Windows remains the default.

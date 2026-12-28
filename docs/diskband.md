@@ -8,6 +8,10 @@
 
 ## 1. 如何使用
 
+**仅在设置页体验：** 首次启动时会显示「快速上手」，也可以从设置左侧再次打开。点「无声试演 · 8 秒」即可直接预览六种乐器，无需打开「此电脑」、切换主题或接入音频设备。试演使用独立的分析器，离开此页、最小化或关闭设置即结束，不影响正在播放的音乐或资源管理器的律动。
+
+**让「此电脑」里的磁盘也动起来：** 在资源管理器中选择「查看 → 平铺」。新配置默认不改变视图或隐藏、重排其他设备。
+
 1. 在「设置 → 外观 → 磁盘主题」选择「磁盘乐队」。默认主题仍为 Windows 原生。
 2. 在「外观 → 分配乐器」为每块盘选乐器。只有一个真实盘时，可到「磁盘」页添加虚拟盘，不会创建或挂载新卷。
 3. 在「磁盘 → 频段角色」保留「自动分配」，让乐器特征驱动律动。首次体验建议使用「音乐频谱」模式。
@@ -17,14 +21,14 @@
 
 ### 不放音乐也能试
 
-「外观」页的六件乐器下方有 **「无声试演 · 8 秒」**。测试信号经过实际的频谱分析和动画平滑，不会送往扬声器，不需要打开「此电脑」。试演期间会临时替代实时输入，不会暂停音乐播放器，也不会更改乐器分配或律动模式。
+与「快速上手」不同，「外观」页的六件乐器下方有 **「无声试演 · 8 秒」**。测试信号经过实际的频谱分析和动画平滑，不会送往扬声器，不需要打开「此电脑」。试演期间会临时替代实时输入，不会暂停音乐播放器，也不会更改乐器分配或律动模式。
 
 - **0–2 秒：** 70 Hz 持续低音先带动底鼓，再由贝斯保持。第 2 秒叠加两次 8500 Hz 突发，观察镲片响应，底鼓不应再次敲击。
 - **2–4 秒：** 750 Hz 持续中音，观察人声声纹。
 - **4–6 秒：** 260 Hz 和 1550 Hz 交替起音，观察钢琴音区切换。
 - **6–8 秒：** 3100 Hz 快速起音、衰减，观察电吉他。
 
-点「停止试演」可以提前结束。试演结束后自动恢复实时输入；没有声音时回到静态样例。DiskBeat 已暂停时，试演只在设置页显示，不会自动恢复资源管理器的覆盖层。原有「诊断」页的四频段测试仍可单独使用。
+点「停止试演」、离开「外观」页或关闭设置可以提前结束。试演结束后自动恢复实时输入；没有声音时回到静态样例。DiskBeat 已暂停时，试演只在设置页显示，不会自动恢复资源管理器的覆盖层。原有「诊断」页的四频段测试仍可单独使用。
 
 ## 2. 音乐停止后的外观与乐器名
 
@@ -116,7 +120,7 @@ dotnet run --project .\tests\DiskBeat.Tests -c Release --no-build
 
 ### 实现入口
 
-- [无声试演](../src/DiskBeat/Audio/SignalTest.cs) · [设置页预览](../src/DiskBeat/UI/BandPreview.cs)
+- [无声试演](../src/DiskBeat/Audio/SignalTest.cs) · [设置页预览](../src/DiskBeat/UI/BandPreview.cs) · [快速上手](../src/DiskBeat/UI/QuickStartPage.cs)
 - [频谱分析](../src/DiskBeat/Audio/Analyzer.cs) · [六路特征估算](../src/DiskBeat/Audio/InstrumentDetector.cs)
 - [乐器分配](../src/DiskBeat/Visualization/Performance.cs) · [起音与回落](../src/DiskBeat/Visualization/Band.cs) · [律动引擎](../src/DiskBeat/Visualization/Engine.cs)
 - [图标](../src/DiskBeat/Overlay/InstrumentIcon.cs) · [容量条](../src/DiskBeat/Overlay/InstrumentBar.cs) · [乐器别名](../src/DiskBeat/Overlay/InstrumentTitle.cs) · [覆盖层](../src/DiskBeat/Overlay/CapacityRenderer.cs) · [虚拟盘命名](../src/DiskBeat/Explorer/VirtualTiles.cs)
